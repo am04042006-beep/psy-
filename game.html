@@ -1,0 +1,1342 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#C67B5C">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Первый шаг">
+<title>Первый шаг в карьеру</title>
+<link rel="manifest" href='data:application/manifest+json,{"name":"Первый шаг в карьеру","short_name":"Первый шаг","start_url":".","display":"standalone","background_color":"%23F5E6D3","theme_color":"%23C67B5C","icons":[{"src":"data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 fill=%22%23C67B5C%22 rx=%2220%22/><text x=%2250%22 y=%2265%22 font-size=%2250%22 text-anchor=%22middle%22 fill=%22white%22>🎓</text></svg>","sizes":"192x192","type":"image/svg+xml"}]}'>
+<link rel="icon" href='data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="%23C67B5C" rx="20"/><text x="50" y="65" font-size="50" text-anchor="middle" fill="white">🎓</text></svg>'>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --cream:#F5E6D3;--caramel:#D4A574;--terracotta:#C67B5C;
+  --warm-brown:#8B6F47;--beige:#E8D5C4;--dusty-green:#A8B5A0;
+  --soft-white:#FAF7F2;--text-dark:#4A3728;--shadow:rgba(139,111,71,0.2);
+}
+@import url('https://cdn.jsdelivr.net/fontsource/fonts/comfortaa@latest/cyrillic-400-normal.css');
+@import url('https://cdn.jsdelivr.net/fontsource/fonts/comfortaa@latest/cyrillic-700-normal.css');
+@import url('https://cdn.jsdelivr.net/fontsource/fonts/playfair-display@latest/cyrillic-400-normal.css');
+@import url('https://cdn.jsdelivr.net/fontsource/fonts/playfair-display@latest/cyrillic-700-normal.css');
+body{
+  font-family:'Comfortaa',Georgia,serif;
+  background:linear-gradient(135deg,var(--cream) 0%,var(--beige) 100%);
+  color:var(--text-dark);min-height:100vh;overflow-x:hidden;
+}
+#game-container{max-width:1200px;margin:0 auto;padding:20px;display:none;flex-direction:column;gap:15px}
+
+.game-header{text-align:center;padding:18px;background:rgba(255,255,255,0.75);border-radius:15px;box-shadow:0 4px 15px var(--shadow);backdrop-filter:blur(10px)}
+.game-header h1{font-size:1.8em;color:var(--terracotta);margin-bottom:6px;font-weight:700;letter-spacing:1px}
+.game-header h2{font-size:1em;color:var(--warm-brown);font-weight:400;font-style:italic}
+
+.controls{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.control-btn{padding:10px 18px;background:linear-gradient(135deg,var(--caramel),var(--terracotta));color:white;border:none;border-radius:25px;cursor:pointer;font-size:0.9em;font-family:inherit;transition:all 0.3s;box-shadow:0 3px 10px var(--shadow);display:flex;align-items:center;gap:6px}
+.control-btn:hover{transform:translateY(-2px);box-shadow:0 5px 15px var(--shadow)}
+
+.scene-container{background:white;border-radius:20px;overflow:hidden;box-shadow:0 8px 30px var(--shadow);position:relative}
+.scene-background{width:100%;height:450px;position:relative;overflow:hidden;transition:all 0.8s}
+.scene-background svg{width:100%;height:100%;display:block}
+.characters-layer{position:absolute;top:0;left:0;right:0;bottom:0;pointer-events:none;display:flex;justify-content:space-between;align-items:flex-end;padding:0 3% 0 3%}
+.character-portrait{width:160px;height:260px;transition:all 0.5s;opacity:0;transform:translateY(20px);position:relative;align-self:flex-end;margin-bottom:-10px;filter:drop-shadow(0 5px 15px rgba(0,0,0,0.2))}
+.character-portrait.visible{opacity:1;transform:translateY(0)}
+.character-portrait.speaking{filter:drop-shadow(0 0 15px rgba(212,165,116,0.6)) drop-shadow(0 5px 15px rgba(0,0,0,0.2))}
+.character-portrait svg{width:100%;height:100%}
+
+.dialog-container{padding:25px 30px;background:linear-gradient(180deg,rgba(250,247,242,0.98),rgba(245,230,211,0.95));border-top:3px solid var(--caramel);min-height:220px;display:flex;flex-direction:column;position:relative}
+.speaker-name{font-size:1.1em;font-weight:700;color:var(--terracotta);margin-bottom:12px;padding:8px 18px;background:rgba(212,165,116,0.2);border-radius:20px;display:inline-block;align-self:flex-start;border-left:3px solid var(--terracotta)}
+.dialog-text{font-size:1.05em;line-height:1.7;color:var(--text-dark);margin-bottom:20px;padding:15px 20px;background:rgba(255,255,255,0.7);border-radius:12px;flex:1;animation:fadeIn 0.4s ease-out}
+.dialog-text.inner-thought{font-style:italic;color:var(--warm-brown);background:rgba(168,181,160,0.2);border-left:3px solid var(--dusty-green)}
+.dialog-text.narration{background:rgba(212,165,116,0.1);font-style:italic;text-align:center}
+
+.choices-container{display:flex;flex-direction:column;gap:10px;margin-top:15px}
+.choice-btn{padding:14px 20px;background:linear-gradient(135deg,var(--beige),var(--cream));border:2px solid var(--caramel);border-radius:12px;cursor:pointer;font-size:0.98em;text-align:left;transition:all 0.3s;color:var(--text-dark);line-height:1.5;font-family:inherit;animation:slideIn 0.4s ease-out}
+.choice-btn:hover{background:linear-gradient(135deg,var(--caramel),var(--terracotta));color:white;transform:translateX(5px);box-shadow:0 5px 15px var(--shadow)}
+.choice-btn:nth-child(1){animation-delay:0.1s}
+.choice-btn:nth-child(2){animation-delay:0.2s}
+.choice-btn:nth-child(3){animation-delay:0.3s}
+.choice-btn:nth-child(4){animation-delay:0.4s}
+
+.next-btn{padding:12px 35px;background:linear-gradient(135deg,var(--caramel),var(--terracotta));color:white;border:none;border-radius:25px;cursor:pointer;font-size:1em;font-weight:700;font-family:inherit;transition:all 0.3s;align-self:center;box-shadow:0 4px 15px var(--shadow);margin-top:10px;display:flex;align-items:center;gap:8px}
+.next-btn:hover{transform:translateY(-2px);box-shadow:0 6px 20px var(--shadow)}
+.next-btn .arrow{transition:transform 0.3s}
+.next-btn:hover .arrow{transform:translateX(3px)}
+
+.stats-panel{background:rgba(255,255,255,0.85);border-radius:15px;padding:18px;box-shadow:0 4px 15px var(--shadow);backdrop-filter:blur(10px)}
+.stats-title{text-align:center;font-size:1.05em;color:var(--terracotta);margin-bottom:15px;font-weight:700}
+.stats-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.stat-item{background:rgba(245,230,211,0.5);padding:12px;border-radius:10px;border-left:3px solid var(--caramel);transition:all 0.3s}
+.stat-item.pulse{animation:statPulse 0.6s ease-out}
+.stat-name{font-size:0.8em;font-weight:700;color:var(--warm-brown);margin-bottom:6px;display:flex;align-items:center;gap:5px}
+.stat-icon{font-size:1.1em}
+.stat-bar{height:6px;background:rgba(212,165,116,0.2);border-radius:10px;overflow:hidden}
+.stat-fill{height:100%;background:linear-gradient(90deg,var(--caramel),var(--terracotta));border-radius:10px;transition:width 0.8s cubic-bezier(0.4,0,0.2,1)}
+.stat-value{font-size:0.7em;color:var(--warm-brown);margin-top:3px;text-align:right;opacity:0.7}
+
+.modal-overlay{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(74,55,40,0.7);z-index:1000;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity 0.3s;backdrop-filter:blur(5px)}
+.modal-overlay.active{opacity:1;pointer-events:all}
+.modal-content{background:linear-gradient(135deg,var(--soft-white),var(--cream));border-radius:20px;padding:35px;max-width:600px;width:90%;max-height:80vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,0.3);transform:scale(0.9);transition:transform 0.3s;position:relative}
+.modal-overlay.active .modal-content{transform:scale(1)}
+.modal-title{font-size:1.5em;color:var(--terracotta);margin-bottom:20px;text-align:center;font-weight:700}
+.modal-close{position:absolute;top:15px;right:20px;background:none;border:none;font-size:1.5em;cursor:pointer;color:var(--warm-brown);transition:color 0.3s}
+.modal-close:hover{color:var(--terracotta)}
+
+.map-list{list-style:none}
+.map-item{padding:12px 18px;margin-bottom:8px;border-radius:10px;background:rgba(255,255,255,0.7);display:flex;align-items:center;gap:12px;transition:all 0.3s;border-left:3px solid transparent}
+.map-item.visited{border-left-color:var(--dusty-green);background:rgba(168,181,160,0.15)}
+.map-item.current{border-left-color:var(--terracotta);background:rgba(198,123,92,0.15);font-weight:700}
+.map-item.locked{opacity:0.5}
+.map-item-icon{font-size:1.3em}
+.map-item-text{flex:1}
+.map-item-title{font-size:0.95em;color:var(--text-dark)}
+.map-item-status{font-size:0.75em;color:var(--warm-brown);margin-top:2px}
+
+.toast{position:fixed;bottom:30px;left:50%;transform:translateX(-50%) translateY(100px);background:linear-gradient(135deg,var(--caramel),var(--terracotta));color:white;padding:14px 28px;border-radius:30px;box-shadow:0 8px 25px var(--shadow);z-index:2000;transition:transform 0.4s cubic-bezier(0.4,0,0.2,1);font-size:0.95em}
+.toast.show{transform:translateX(-50%) translateY(0)}
+
+.pause-overlay{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(74,55,40,0.85);z-index:900;display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity 0.4s;backdrop-filter:blur(10px)}
+.pause-overlay.active{opacity:1;pointer-events:all}
+.pause-text{color:var(--cream);font-size:2em;margin-bottom:30px;letter-spacing:3px}
+.pause-sub{color:var(--beige);font-size:1em;margin-bottom:30px;font-style:italic}
+.pause-btn{padding:15px 40px;background:linear-gradient(135deg,var(--caramel),var(--terracotta));color:white;border:none;border-radius:30px;cursor:pointer;font-size:1.1em;font-family:inherit;font-weight:700;transition:all 0.3s;box-shadow:0 5px 20px rgba(0,0,0,0.3)}
+.pause-btn:hover{transform:translateY(-3px)}
+
+/* ===== COVER / LOADING SCREEN ===== */
+.loading-screen{
+  position:fixed;top:0;left:0;width:100%;height:100%;
+  background:linear-gradient(180deg,#F5E6D3 0%,#E8D5C4 60%,#D4A574 100%);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  z-index:5000;transition:opacity 0.8s;overflow-y:auto;padding:20px;
+}
+.loading-screen.hidden{opacity:0;pointer-events:none}
+
+.cover-city{width:100%;max-width:480px;margin-bottom:25px;filter:drop-shadow(0 8px 20px rgba(139,111,71,0.15))}
+
+.cover-title{
+  font-family:'Playfair Display',Georgia,serif;
+  font-size:2.8em;color:#B8735A;text-align:center;
+  letter-spacing:4px;margin-bottom:10px;font-weight:700;
+  text-shadow:2px 2px 4px rgba(139,111,71,0.15);
+}
+.cover-subtitle{
+  font-family:'Playfair Display',Georgia,serif;
+  font-size:1.15em;color:#8B6F47;text-align:center;
+  font-style:italic;margin-bottom:35px;max-width:500px;line-height:1.5;
+}
+
+.hero-selection{
+  background:rgba(255,255,255,0.65);
+  padding:30px 25px;border-radius:25px;margin-bottom:25px;
+  max-width:900px;width:95%;backdrop-filter:blur(10px);
+  box-shadow:0 8px 25px var(--shadow);border:1px solid rgba(255,255,255,0.5);
+}
+.hero-selection-title{
+  font-family:'Playfair Display',Georgia,serif;
+  font-size:1.6em;color:#B8735A;text-align:center;margin-bottom:8px;font-weight:700;
+}
+.hero-selection-title::before,.hero-selection-title::after{
+  content:'✦';margin:0 10px;font-size:0.8em;color:var(--caramel);
+}
+.hero-selection-sub{
+  font-family:'Playfair Display',Georgia,serif;
+  font-size:1em;color:var(--warm-brown);text-align:center;margin-bottom:25px;
+  font-style:italic;line-height:1.4;max-width:600px;margin-left:auto;margin-right:auto;
+}
+
+.name-input-container{max-width:400px;margin:0 auto 25px}
+.name-input-label{display:block;font-size:0.9em;color:var(--warm-brown);margin-bottom:8px;text-align:center;font-style:italic}
+.name-input{
+  width:100%;padding:12px 18px;border:2px solid var(--caramel);border-radius:15px;
+  font-size:1em;font-family:inherit;background:rgba(255,255,255,0.8);
+  color:var(--text-dark);text-align:center;transition:all 0.3s;
+}
+.name-input:focus{outline:none;border-color:var(--terracotta);background:white;box-shadow:0 4px 15px rgba(198,123,92,0.2)}
+.name-input::placeholder{color:#B8A898;font-style:italic}
+
+.hero-options{display:grid;grid-template-columns:repeat(4,1fr);gap:15px}
+.hero-option{
+  background:white;border:3px solid transparent;border-radius:18px;
+  padding:15px 10px;cursor:pointer;transition:all 0.3s;
+  display:flex;flex-direction:column;align-items:center;gap:10px;
+  box-shadow:0 4px 12px rgba(139,111,71,0.08);
+}
+.hero-option:hover{transform:translateY(-3px);box-shadow:0 8px 20px rgba(139,111,71,0.15)}
+.hero-option.selected{border-color:var(--terracotta);background:rgba(245,230,211,0.8);box-shadow:0 8px 20px rgba(198,123,92,0.25)}
+.hero-avatar{
+  width:100px;height:140px;background:rgba(245,230,211,0.4);
+  border-radius:12px;display:flex;align-items:center;justify-content:center;overflow:hidden;
+}
+.hero-avatar svg{width:90%;height:90%}
+.hero-desc{
+  font-size:0.8em;color:var(--warm-brown);text-align:center;
+  font-style:italic;line-height:1.3;min-height:36px;
+}
+
+.start-btn{
+  padding:20px 60px;background:linear-gradient(135deg,var(--caramel),var(--terracotta));
+  color:white;border:none;border-radius:40px;cursor:pointer;
+  font-family:'Playfair Display',Georgia,serif;font-size:1.4em;font-weight:700;
+  transition:all 0.3s;box-shadow:0 8px 25px rgba(198,123,92,0.3);letter-spacing:1px;
+}
+.start-btn:hover:not(:disabled){transform:translateY(-3px);box-shadow:0 12px 30px rgba(198,123,92,0.4)}
+.start-btn:disabled{opacity:0.5;cursor:not-allowed;transform:none}
+.continue-btn{margin-top:15px;padding:12px 35px;background:transparent;color:var(--warm-brown);border:2px solid var(--caramel);border-radius:30px;cursor:pointer;font-size:1em;font-family:inherit;transition:all 0.3s}
+.continue-btn:hover{background:var(--caramel);color:white}
+
+.final-screen{display:none;max-width:900px;margin:0 auto;padding:30px}
+.final-screen.active{display:block}
+.profile-card{background:white;padding:35px;border-radius:20px;margin:20px 0;box-shadow:0 8px 30px var(--shadow)}
+.profile-title{font-size:1.8em;color:var(--terracotta);margin-bottom:15px;text-align:center;font-weight:700}
+.profile-subtitle{font-size:1.3em;color:var(--caramel);margin-bottom:20px;text-align:center}
+.profile-description{font-size:1.05em;line-height:1.7;color:var(--text-dark);margin-bottom:25px;text-align:center;padding:0 20px}
+.profile-section{margin-bottom:20px;padding:15px;background:rgba(245,230,211,0.3);border-radius:12px;border-left:3px solid var(--caramel)}
+.profile-section h4{color:var(--terracotta);margin-bottom:8px;font-size:1em}
+.profile-section p{color:var(--text-dark);line-height:1.6;font-size:0.95em}
+
+.checklist{max-width:600px;margin:20px auto}
+.checklist-item{padding:14px 18px;background:rgba(245,230,211,0.5);border-radius:10px;margin-bottom:8px;display:flex;align-items:center;gap:12px;cursor:pointer;transition:all 0.3s;border:2px solid transparent}
+.checklist-item:hover{background:rgba(212,165,116,0.25);border-color:var(--caramel)}
+.checklist-item input[type="checkbox"]{width:20px;height:20px;cursor:pointer;accent-color:var(--terracotta)}
+.checklist-item label{cursor:pointer;flex:1;line-height:1.4;font-size:0.95em}
+.checklist-item.completed{background:rgba(168,181,160,0.25);border-color:var(--dusty-green)}
+.checklist-item.completed label{text-decoration:line-through;opacity:0.7}
+
+.final-message{font-size:1.1em;font-style:italic;color:var(--warm-brown);margin:30px 0;padding:30px;background:rgba(255,255,255,0.7);border-radius:15px;text-align:center;line-height:1.7;border:2px dashed var(--caramel)}
+.final-buttons{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:25px}
+
+@keyframes fadeIn{from{opacity:0;transform:translateY(15px)}to{opacity:1;transform:translateY(0)}}
+@keyframes slideIn{from{opacity:0;transform:translateX(-20px)}to{opacity:1;transform:translateX(0)}}
+@keyframes statPulse{0%{transform:scale(1)}50%{transform:scale(1.05);box-shadow:0 0 15px rgba(212,165,116,0.5)}100%{transform:scale(1)}}
+.fade-in{animation:fadeIn 0.5s ease-out}
+
+@media(max-width:768px){
+  .cover-title{font-size:2em;letter-spacing:2px}
+  .cover-subtitle{font-size:1em}
+  .hero-options{grid-template-columns:repeat(2,1fr)}
+  .hero-selection{padding:20px 15px}
+  .hero-selection-title{font-size:1.3em}
+  .game-header h1{font-size:1.3em}
+  .scene-background{height:320px}
+  .stats-grid{grid-template-columns:repeat(2,1fr)}
+  .character-portrait{width:110px;height:180px}
+  .dialog-container{padding:18px}
+  .controls{gap:6px}
+  .control-btn{padding:8px 12px;font-size:0.8em}
+  .profile-card{padding:20px}
+  .start-btn{padding:16px 40px;font-size:1.2em}
+}
+@media(max-width:480px){
+  .cover-title{font-size:1.6em;letter-spacing:1px}
+  .stats-grid{grid-template-columns:1fr 1fr}
+  .character-portrait{width:85px;height:140px}
+  .hero-avatar{width:80px;height:110px}
+}
+</style>
+</head>
+<body>
+
+<!-- LOADING / COVER SCREEN -->
+<div class="loading-screen" id="loadingScreen">
+  <svg class="cover-city" viewBox="0 0 480 220" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="coverSky" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#FFE8C4"/>
+        <stop offset="100%" stop-color="#FFD4A3"/>
+      </linearGradient>
+    </defs>
+    <rect width="480" height="220" fill="url(#coverSky)" rx="8"/>
+    <circle cx="390" cy="55" r="28" fill="#FFD93D"/>
+    <rect x="40" y="130" width="55" height="70" fill="#C67B5C" rx="2"/>
+    <rect x="50" y="140" width="10" height="12" fill="#FFE8C4"/>
+    <rect x="65" y="140" width="10" height="12" fill="#FFE8C4"/>
+    <rect x="50" y="158" width="10" height="12" fill="#FFE8C4"/>
+    <rect x="65" y="158" width="10" height="12" fill="#FFE8C4"/>
+    <rect x="50" y="176" width="10" height="12" fill="#FFE8C4"/>
+    <rect x="65" y="176" width="10" height="12" fill="#FFE8C4"/>
+    <rect x="110" y="90" width="65" height="110" fill="#8B6F47" rx="2"/>
+    <rect x="120" y="100" width="12" height="14" fill="#FFE8C4"/>
+    <rect x="138" y="100" width="12" height="14" fill="#FFE8C4"/>
+    <rect x="155" y="100" width="12" height="14" fill="#FFE8C4"/>
+    <rect x="120" y="120" width="12" height="14" fill="#FFE8C4"/>
+    <rect x="138" y="120" width="12" height="14" fill="#FFE8C4"/>
+    <rect x="155" y="120" width="12" height="14" fill="#FFE8C4"/>
+    <rect x="120" y="140" width="12" height="14" fill="#FFE8C4"/>
+    <rect x="138" y="140" width="12" height="14" fill="#FFE8C4"/>
+    <rect x="155" y="140" width="12" height="14" fill="#FFE8C4"/>
+    <rect x="120" y="160" width="12" height="14" fill="#FFE8C4"/>
+    <rect x="138" y="160" width="12" height="14" fill="#FFE8C4"/>
+    <rect x="155" y="160" width="12" height="14" fill="#FFE8C4"/>
+    <rect x="120" y="180" width="12" height="14" fill="#FFE8C4"/>
+    <rect x="138" y="180" width="12" height="14" fill="#FFE8C4"/>
+    <rect x="155" y="180" width="12" height="14" fill="#FFE8C4"/>
+    <rect x="190" y="140" width="50" height="60" fill="#D4A574" rx="2"/>
+    <rect x="200" y="150" width="10" height="12" fill="#FFE8C4"/>
+    <rect x="215" y="150" width="10" height="12" fill="#FFE8C4"/>
+    <rect x="200" y="168" width="10" height="12" fill="#FFE8C4"/>
+    <rect x="215" y="168" width="10" height="12" fill="#FFE8C4"/>
+    <rect x="200" y="186" width="10" height="12" fill="#FFE8C4"/>
+    <rect x="215" y="186" width="10" height="12" fill="#FFE8C4"/>
+    <rect x="255" y="115" width="55" height="85" fill="#A8B5A0" rx="2"/>
+    <rect x="265" y="125" width="10" height="12" fill="#FFE8C4"/>
+    <rect x="280" y="125" width="10" height="12" fill="#FFE8C4"/>
+    <rect x="295" y="125" width="10" height="12" fill="#FFE8C4"/>
+    <rect x="265" y="145" width="10" height="12" fill="#FFE8C4"/>
+    <rect x="280" y="145" width="10" height="12" fill="#FFE8C4"/>
+    <rect x="295" y="145" width="10" height="12" fill="#FFE8C4"/>
+    <rect x="265" y="165" width="10" height="12" fill="#FFE8C4"/>
+    <rect x="280" y="165" width="10" height="12" fill="#FFE8C4"/>
+    <rect x="295" y="165" width="10" height="12" fill="#FFE8C4"/>
+    <rect x="265" y="185" width="10" height="12" fill="#FFE8C4"/>
+    <rect x="280" y="185" width="10" height="12" fill="#FFE8C4"/>
+    <rect x="295" y="185" width="10" height="12" fill="#FFE8C4"/>
+    <rect x="325" y="130" width="60" height="70" fill="#B8735A" rx="2"/>
+    <rect x="335" y="140" width="10" height="12" fill="#FFE8C4"/>
+    <rect x="350" y="140" width="10" height="12" fill="#FFE8C4"/>
+    <rect x="365" y="140" width="10" height="12" fill="#FFE8C4"/>
+    <rect x="335" y="158" width="10" height="12" fill="#FFE8C4"/>
+    <rect x="350" y="158" width="10" height="12" fill="#FFE8C4"/>
+    <rect x="365" y="158" width="10" height="12" fill="#FFE8C4"/>
+    <rect x="335" y="176" width="10" height="12" fill="#FFE8C4"/>
+    <rect x="350" y="176" width="10" height="12" fill="#FFE8C4"/>
+    <rect x="365" y="176" width="10" height="12" fill="#FFE8C4"/>
+    <rect x="20" y="200" width="440" height="12" fill="#8B6F47" rx="2"/>
+  </svg>
+
+  <h1 class="cover-title">ПЕРВЫЙ ШАГ В КАРЬЕРУ</h1>
+  <p class="cover-subtitle">Город возможностей. Неделя из жизни педагога-психолога</p>
+  
+  <div class="hero-selection">
+    <div class="hero-selection-title">Выбери своего персонажа</div>
+    <div class="hero-selection-sub">Этот герой — твоё альтер-эго в истории. Его решения будут формировать твой профессиональный путь.</div>
+    
+    <div class="name-input-container">
+      <label class="name-input-label" for="playerName">Как тебя зовут?</label>
+      <input type="text" id="playerName" class="name-input" placeholder="Введи своё имя" maxlength="20">
+    </div>
+    
+    <div class="hero-options" id="heroOptions"></div>
+  </div>
+  
+  <button class="start-btn" id="startBtn" onclick="startGame()" disabled>Выбери персонажа</button>
+  <button class="continue-btn" id="continueBtn" onclick="continueGame()" style="display:none">Продолжить с сохранения</button>
+</div>
+
+<!-- MAIN GAME -->
+<div id="game-container">
+  <div class="game-header">
+    <h1>ПЕРВЫЙ ШАГ В КАРЬЕРУ</h1>
+    <h2 id="playerGreeting">Неделя из жизни педагога-психолога</h2>
+  </div>
+
+  <div class="controls">
+    <button class="control-btn" onclick="goBack()"><span>←</span><span>Назад</span></button>
+    <button class="control-btn" onclick="togglePause()"><span>⏸</span><span>Пауза</span></button>
+    <button class="control-btn" onclick="showMap()"><span>🗺</span><span>Карта сцен</span></button>
+    <button class="control-btn" onclick="manualSave()"><span>💾</span><span>Сохранить</span></button>
+  </div>
+
+  <div class="scene-container">
+    <div class="scene-background" id="sceneBackground">
+      <div class="characters-layer" id="charactersLayer"></div>
+    </div>
+    <div class="dialog-container" id="dialogContainer"></div>
+  </div>
+
+  <div class="stats-panel">
+    <div class="stats-title">✦ Профессиональные компетенции ✦</div>
+    <div class="stats-grid" id="statsGrid"></div>
+  </div>
+</div>
+
+<div class="final-screen" id="finalScreen"></div>
+
+<div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
+  <div class="modal-content">
+    <button class="modal-close" onclick="closeModalForce()">✕</button>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<div class="pause-overlay" id="pauseOverlay">
+  <div class="pause-text">⏸ ПАУЗА</div>
+  <div class="pause-sub">Новелла приостановлена</div>
+  <button class="pause-btn" onclick="togglePause()">▶ Продолжить</button>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const gameState = {
+  currentScene: 0, currentDialog: 0,
+  stats: { diagnostics: 0, counseling: 0, correction: 0, reflection: 0, interaction: 0 },
+  choices: [], history: [], visitedScenes: [0], paused: false,
+  heroineStyle: null, playerName: ''
+};
+
+// ===== HEROINE VARIANTS (без имён, только описания) =====
+const heroineVariants = {
+  anya: {
+    gender: "female",
+    desc: "Спокойная, наблюдательная, эмпатичная",
+    render: (mood='neutral') => `<svg viewBox="0 0 100 140" xmlns="http://www.w3.org/2000/svg">
+      <ellipse cx="50" cy="35" rx="28" ry="30" fill="#8B5A2B"/>
+      <path d="M22,35 Q20,70 28,95 L35,90 Q30,65 32,40 Z" fill="#8B5A2B"/>
+      <path d="M78,35 Q80,70 72,95 L65,90 Q70,65 68,40 Z" fill="#8B5A2B"/>
+      <ellipse cx="50" cy="45" rx="22" ry="25" fill="#F4D4B0"/>
+      <ellipse cx="42" cy="45" rx="2" ry="2.5" fill="#4A3728"/>
+      <ellipse cx="58" cy="45" rx="2" ry="2.5" fill="#4A3728"/>
+      <path d="M38,38 Q42,36 46,38" stroke="#4A3728" stroke-width="1" fill="none"/>
+      <path d="M54,38 Q58,36 62,38" stroke="#4A3728" stroke-width="1" fill="none"/>
+      <path d="M45,58 Q50,61 55,58" stroke="#8B4A3C" stroke-width="1" fill="none"/>
+      <rect x="45" y="68" width="10" height="8" fill="#F4D4B0"/>
+      <path d="M30,78 L70,78 L75,140 L25,140 Z" fill="#C67B5C"/>
+      <path d="M40,78 L50,88 L60,78" stroke="#A86B4C" stroke-width="0.5" fill="none"/>
+    </svg>`
+  },
+  kirill: {
+    gender: "male",
+    desc: "Открытый, общительный",
+    render: (mood='neutral') => `<svg viewBox="0 0 100 140" xmlns="http://www.w3.org/2000/svg">
+      <ellipse cx="50" cy="32" rx="26" ry="28" fill="#3D2818"/>
+      <path d="M28,32 Q30,22 50,20 Q70,22 72,32 L72,38 Q70,28 50,26 Q30,28 28,38 Z" fill="#3D2818"/>
+      <ellipse cx="50" cy="45" rx="22" ry="25" fill="#F4D4B0"/>
+      <ellipse cx="42" cy="45" rx="2" ry="2.5" fill="#4A3728"/>
+      <ellipse cx="58" cy="45" rx="2" ry="2.5" fill="#4A3728"/>
+      <path d="M38,38 Q42,36 46,38" stroke="#3D2818" stroke-width="1.2" fill="none"/>
+      <path d="M54,38 Q58,36 62,38" stroke="#3D2818" stroke-width="1.2" fill="none"/>
+      <path d="M45,58 Q50,61 55,58" stroke="#8B4A3C" stroke-width="1" fill="none"/>
+      <rect x="45" y="68" width="10" height="8" fill="#F4D4B0"/>
+      <path d="M30,78 L70,78 L75,140 L25,140 Z" fill="#4A5568"/>
+      <path d="M40,78 L50,88 L60,78 L58,90 L50,82 L42,90 Z" fill="#FAF7F2"/>
+    </svg>`
+  },
+  ilya: {
+    gender: "male",
+    desc: "Сдержанный, вдумчивый",
+    render: (mood='neutral') => `<svg viewBox="0 0 100 140" xmlns="http://www.w3.org/2000/svg">
+      <ellipse cx="50" cy="32" rx="26" ry="28" fill="#D4A574"/>
+      <path d="M28,32 Q30,22 50,20 Q70,22 72,32 L72,38 Q70,28 50,26 Q30,28 28,38 Z" fill="#D4A574"/>
+      <ellipse cx="50" cy="45" rx="22" ry="25" fill="#F4D4B0"/>
+      <ellipse cx="42" cy="45" rx="2" ry="2.5" fill="#4A3728"/>
+      <ellipse cx="58" cy="45" rx="2" ry="2.5" fill="#4A3728"/>
+      <path d="M38,38 Q42,37 46,39" stroke="#4A3728" stroke-width="1.2" fill="none"/>
+      <path d="M54,39 Q58,37 62,38" stroke="#4A3728" stroke-width="1.2" fill="none"/>
+      <path d="M46,59 L54,59" stroke="#8B4A3C" stroke-width="1" fill="none"/>
+      <rect x="45" y="68" width="10" height="8" fill="#F4D4B0"/>
+      <path d="M30,78 L70,78 L75,140 L25,140 Z" fill="#A8B5A0"/>
+      <path d="M40,78 L50,88 L60,78" stroke="#8BA888" stroke-width="0.5" fill="none"/>
+    </svg>`
+  },
+  katya: {
+    gender: "female",
+    desc: "Яркая, энергичная",
+    render: (mood='neutral') => `<svg viewBox="0 0 100 140" xmlns="http://www.w3.org/2000/svg">
+      <ellipse cx="50" cy="35" rx="28" ry="30" fill="#B8532C"/>
+      <path d="M22,35 Q20,70 28,95 L35,90 Q30,65 32,40 Z" fill="#B8532C"/>
+      <path d="M78,35 Q80,70 72,95 L65,90 Q70,65 68,40 Z" fill="#B8532C"/>
+      <ellipse cx="50" cy="45" rx="22" ry="25" fill="#F4D4B0"/>
+      <ellipse cx="42" cy="45" rx="2" ry="2.5" fill="#4A3728"/>
+      <ellipse cx="58" cy="45" rx="2" ry="2.5" fill="#4A3728"/>
+      <path d="M38,38 Q42,36 46,38" stroke="#4A3728" stroke-width="1" fill="none"/>
+      <path d="M54,38 Q58,36 62,38" stroke="#4A3728" stroke-width="1" fill="none"/>
+      <path d="M44,58 Q50,62 56,58" stroke="#8B4A3C" stroke-width="1" fill="none"/>
+      <rect x="45" y="68" width="10" height="8" fill="#F4D4B0"/>
+      <path d="M30,78 L70,78 L75,140 L25,140 Z" fill="#8B4A3C"/>
+      <path d="M40,78 L50,88 L60,78" stroke="#6B3A2C" stroke-width="0.5" fill="none"/>
+    </svg>`
+  }
+};
+
+// ===== BACKGROUNDS =====
+const backgrounds = {
+  morning: `<svg viewBox="0 0 1200 450" preserveAspectRatio="xMidYMid slice">
+    <defs><linearGradient id="morningSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#FFE5B4"/><stop offset="100%" stop-color="#FFD4A3"/></linearGradient><radialGradient id="sunGlow"><stop offset="0%" stop-color="#FFF5DC"/><stop offset="100%" stop-color="#FFE5B4" stop-opacity="0"/></radialGradient></defs>
+    <rect width="1200" height="450" fill="url(#morningSky)"/>
+    <circle cx="950" cy="100" r="150" fill="url(#sunGlow)"/><circle cx="950" cy="100" r="40" fill="#FFD700" opacity="0.7"/>
+    <rect x="100" y="50" width="300" height="350" fill="#8B6F47" rx="5"/>
+    <rect x="115" y="65" width="130" height="160" fill="#FFE5B4"/><rect x="255" y="65" width="130" height="160" fill="#FFE5B4"/>
+    <rect x="115" y="235" width="130" height="150" fill="#FFD4A3"/><rect x="255" y="235" width="130" height="150" fill="#FFD4A3"/>
+    <line x1="250" y1="65" x2="250" y2="385" stroke="#8B6F47" stroke-width="6"/>
+    <line x1="115" y1="230" x2="385" y2="230" stroke="#8B6F47" stroke-width="6"/>
+    <path d="M100,50 Q130,150 110,400 L100,400 Z" fill="#C67B5C" opacity="0.6"/>
+    <path d="M400,50 Q370,150 390,400 L400,400 Z" fill="#C67B5C" opacity="0.6"/>
+    <rect x="480" y="280" width="350" height="150" fill="#D4A574" rx="10"/>
+    <rect x="490" y="260" width="330" height="40" fill="#E8D5C4" rx="8"/>
+    <rect x="500" y="290" width="310" height="130" fill="#F5E6D3" rx="5"/>
+    <ellipse cx="560" cy="310" rx="40" ry="25" fill="#E8D5C4"/>
+    <rect x="870" y="300" width="100" height="130" fill="#8B6F47" rx="3"/>
+    <circle cx="920" cy="330" r="15" fill="#FAF7F2"/><text x="920" y="335" text-anchor="middle" font-size="12" fill="#8B6F47">7:00</text>
+    <rect x="50" y="380" width="400" height="70" fill="#A8805A"/>
+    <rect x="150" y="360" width="80" height="30" fill="#FAF7F2" rx="2"/>
+    <line x1="160" y1="370" x2="220" y2="370" stroke="#8B6F47" stroke-width="1"/>
+    <line x1="160" y1="378" x2="220" y2="378" stroke="#8B6F47" stroke-width="1"/>
+    <rect x="280" y="355" width="30" height="35" fill="#C67B5C" rx="3"/>
+    <path d="M310,365 Q325,370 310,380" stroke="#C67B5C" stroke-width="2" fill="none"/>
+    <path d="M285,350 Q290,340 295,350" stroke="#D4A574" stroke-width="2" fill="none" opacity="0.6"/>
+    <path d="M295,348 Q300,338 305,348" stroke="#D4A574" stroke-width="2" fill="none" opacity="0.6"/>
+    <rect x="0" y="430" width="1200" height="20" fill="#8B6F47"/>
+  </svg>`,
+
+  office: `<svg viewBox="0 0 1200 450" preserveAspectRatio="xMidYMid slice">
+    <defs><linearGradient id="officeWall" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#F5E6D3"/><stop offset="100%" stop-color="#E8D5C4"/></linearGradient></defs>
+    <rect width="1200" height="450" fill="url(#officeWall)"/>
+    <rect x="50" y="30" width="350" height="380" fill="#8B6F47" rx="3"/>
+    <rect x="60" y="45" width="330" height="5" fill="#6B5037"/><rect x="60" y="120" width="330" height="5" fill="#6B5037"/>
+    <rect x="60" y="195" width="330" height="5" fill="#6B5037"/><rect x="60" y="270" width="330" height="5" fill="#6B5037"/>
+    <rect x="60" y="345" width="330" height="5" fill="#6B5037"/>
+    <rect x="70" y="55" width="15" height="60" fill="#C67B5C"/><rect x="88" y="55" width="12" height="60" fill="#A8B5A0"/>
+    <rect x="103" y="55" width="18" height="60" fill="#D4A574"/><rect x="124" y="55" width="14" height="60" fill="#8B6F47"/>
+    <rect x="141" y="55" width="16" height="60" fill="#C67B5C"/><rect x="160" y="55" width="13" height="60" fill="#E8D5C4"/>
+    <rect x="176" y="55" width="17" height="60" fill="#A8B5A0"/><rect x="196" y="55" width="15" height="60" fill="#D4A574"/>
+    <rect x="214" y="55" width="14" height="60" fill="#C67B5C"/><rect x="231" y="55" width="18" height="60" fill="#8B6F47"/>
+    <rect x="252" y="55" width="15" height="60" fill="#A8B5A0"/><rect x="270" y="55" width="16" height="60" fill="#D4A574"/>
+    <rect x="289" y="55" width="14" height="60" fill="#C67B5C"/><rect x="306" y="55" width="17" height="60" fill="#E8D5C4"/>
+    <rect x="326" y="55" width="15" height="60" fill="#A8B5A0"/><rect x="344" y="55" width="18" height="60" fill="#8B6F47"/>
+    <g opacity="0.9">
+      <rect x="70" y="130" width="15" height="60" fill="#D4A574"/><rect x="88" y="130" width="12" height="60" fill="#C67B5C"/>
+      <rect x="103" y="130" width="18" height="60" fill="#A8B5A0"/><rect x="124" y="130" width="14" height="60" fill="#8B6F47"/>
+      <rect x="141" y="130" width="16" height="60" fill="#D4A574"/><rect x="160" y="130" width="13" height="60" fill="#C67B5C"/>
+      <rect x="176" y="130" width="17" height="60" fill="#E8D5C4"/><rect x="196" y="130" width="15" height="60" fill="#A8B5A0"/>
+      <rect x="214" y="130" width="14" height="60" fill="#D4A574"/><rect x="231" y="130" width="18" height="60" fill="#C67B5C"/>
+      <rect x="252" y="130" width="15" height="60" fill="#8B6F47"/><rect x="270" y="130" width="16" height="60" fill="#D4A574"/>
+      <rect x="289" y="130" width="14" height="60" fill="#A8B5A0"/><rect x="306" y="130" width="17" height="60" fill="#C67B5C"/>
+    </g>
+    <g opacity="0.85">
+      <rect x="70" y="205" width="15" height="60" fill="#A8B5A0"/><rect x="88" y="205" width="12" height="60" fill="#D4A574"/>
+      <rect x="103" y="205" width="18" height="60" fill="#C67B5C"/><rect x="124" y="205" width="14" height="60" fill="#8B6F47"/>
+      <rect x="141" y="205" width="16" height="60" fill="#D4A574"/><rect x="160" y="205" width="13" height="60" fill="#A8B5A0"/>
+      <rect x="176" y="205" width="17" height="60" fill="#C67B5C"/><rect x="196" y="205" width="15" height="60" fill="#D4A574"/>
+      <rect x="214" y="205" width="14" height="60" fill="#8B6F47"/><rect x="231" y="205" width="18" height="60" fill="#A8B5A0"/>
+      <rect x="252" y="205" width="15" height="60" fill="#C67B5C"/><rect x="270" y="205" width="16" height="60" fill="#D4A574"/>
+      <rect x="289" y="205" width="14" height="60" fill="#8B6F47"/><rect x="306" y="205" width="17" height="60" fill="#A8B5A0"/>
+    </g>
+    <rect x="330" y="290" width="30" height="40" fill="#C67B5C" rx="3"/>
+    <ellipse cx="345" cy="285" rx="20" ry="15" fill="#A8B5A0"/>
+    <ellipse cx="335" cy="275" rx="12" ry="10" fill="#8BA888"/>
+    <ellipse cx="355" cy="278" rx="12" ry="10" fill="#A8B5A0"/>
+    <rect x="450" y="300" width="500" height="25" fill="#8B6F47" rx="3"/>
+    <rect x="470" y="325" width="15" height="120" fill="#6B5037"/><rect x="915" y="325" width="15" height="120" fill="#6B5037"/>
+    <rect x="850" y="250" width="8" height="50" fill="#8B6F47"/>
+    <path d="M820,250 Q854,230 888,250 L880,260 Q854,245 828,260 Z" fill="#D4A574"/>
+    <ellipse cx="854" cy="260" rx="30" ry="5" fill="#FFE5B4" opacity="0.5"/>
+    <rect x="500" y="280" width="60" height="40" fill="#FAF7F2" transform="rotate(-5 530 300)"/>
+    <rect x="570" y="275" width="70" height="45" fill="#FAF7F2" transform="rotate(3 605 297)"/>
+    <line x1="580" y1="285" x2="630" y2="285" stroke="#8B6F47" stroke-width="0.5"/>
+    <line x1="580" y1="295" x2="625" y2="295" stroke="#8B6F47" stroke-width="0.5"/>
+    <ellipse cx="1050" cy="400" rx="100" ry="30" fill="#8B6F47" opacity="0.3"/>
+    <path d="M970,280 Q970,250 1000,250 L1100,250 Q1130,250 1130,280 L1130,420 L970,420 Z" fill="#C67B5C"/>
+    <path d="M985,290 Q985,270 1005,270 L1095,270 Q1115,270 1115,290 L1115,400 L985,400 Z" fill="#D4A574"/>
+    <rect x="0" y="430" width="1200" height="20" fill="#A8805A"/>
+  </svg>`,
+
+  classroom: `<svg viewBox="0 0 1200 450" preserveAspectRatio="xMidYMid slice">
+    <defs><linearGradient id="classWall" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#F5E6D3"/><stop offset="100%" stop-color="#E8D5C4"/></linearGradient></defs>
+    <rect width="1200" height="450" fill="url(#classWall)"/>
+    <rect x="50" y="40" width="200" height="250" fill="#8B6F47" rx="3"/>
+    <rect x="60" y="50" width="85" height="110" fill="#FFE5B4"/><rect x="155" y="50" width="85" height="110" fill="#FFE5B4"/>
+    <rect x="60" y="170" width="85" height="110" fill="#FFD4A3"/><rect x="155" y="170" width="85" height="110" fill="#FFD4A3"/>
+    <rect x="300" y="40" width="200" height="250" fill="#8B6F47" rx="3"/>
+    <rect x="310" y="50" width="85" height="110" fill="#FFE5B4"/><rect x="405" y="50" width="85" height="110" fill="#FFE5B4"/>
+    <rect x="310" y="170" width="85" height="110" fill="#FFD4A3"/><rect x="405" y="170" width="85" height="110" fill="#FFD4A3"/>
+    <rect x="580" y="50" width="550" height="220" fill="#3D5A3D" rx="5"/>
+    <rect x="590" y="60" width="530" height="200" fill="#4A6B4A"/>
+    <text x="855" y="150" text-anchor="middle" font-size="20" fill="#E8D5C4" opacity="0.6" font-family="serif">Алгебра</text>
+    <line x1="620" y1="180" x2="1080" y2="180" stroke="#E8D5C4" stroke-width="1" opacity="0.4"/>
+    <rect x="580" y="270" width="550" height="10" fill="#8B6F47"/>
+    <rect x="700" y="310" width="300" height="40" fill="#8B6F47" rx="3"/>
+    <rect x="720" y="350" width="10" height="80" fill="#6B5037"/><rect x="970" y="350" width="10" height="80" fill="#6B5037"/>
+    <rect x="100" y="340" width="120" height="15" fill="#A8805A" rx="2"/><rect x="250" y="340" width="120" height="15" fill="#A8805A" rx="2"/>
+    <rect x="400" y="340" width="120" height="15" fill="#A8805A" rx="2"/><rect x="100" y="390" width="120" height="15" fill="#A8805A" rx="2"/>
+    <rect x="250" y="390" width="120" height="15" fill="#A8805A" rx="2"/><rect x="400" y="390" width="120" height="15" fill="#A8805A" rx="2"/>
+    <rect x="130" y="355" width="60" height="30" fill="#8B6F47" rx="2" opacity="0.7"/><rect x="280" y="355" width="60" height="30" fill="#8B6F47" rx="2" opacity="0.7"/>
+    <rect x="430" y="355" width="60" height="30" fill="#8B6F47" rx="2" opacity="0.7"/><rect x="130" y="405" width="60" height="30" fill="#8B6F47" rx="2" opacity="0.7"/>
+    <rect x="280" y="405" width="60" height="30" fill="#8B6F47" rx="2" opacity="0.7"/><rect x="430" y="405" width="60" height="30" fill="#8B6F47" rx="2" opacity="0.7"/>
+    <rect x="0" y="430" width="1200" height="20" fill="#A8805A"/>
+  </svg>`,
+
+  corridor: `<svg viewBox="0 0 1200 450" preserveAspectRatio="xMidYMid slice">
+    <defs><linearGradient id="corridorFloor" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#D4A574"/><stop offset="100%" stop-color="#A8805A"/></linearGradient><linearGradient id="corridorWall" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#F5E6D3"/><stop offset="100%" stop-color="#E8D5C4"/></linearGradient></defs>
+    <rect width="1200" height="450" fill="url(#corridorWall)"/>
+    <polygon points="0,450 1200,450 900,300 300,300" fill="url(#corridorFloor)"/>
+    <rect x="100" y="80" width="150" height="200" fill="#8B6F47" rx="3"/>
+    <rect x="110" y="90" width="130" height="180" fill="#FFE5B4"/>
+    <line x1="175" y1="90" x2="175" y2="270" stroke="#8B6F47" stroke-width="4"/>
+    <line x1="110" y1="180" x2="240" y2="180" stroke="#8B6F47" stroke-width="4"/>
+    <rect x="350" y="100" width="130" height="180" fill="#8B6F47" rx="3"/>
+    <rect x="360" y="110" width="110" height="160" fill="#FFE5B4"/>
+    <line x1="415" y1="110" x2="415" y2="270" stroke="#8B6F47" stroke-width="4"/>
+    <rect x="560" y="115" width="110" height="160" fill="#8B6F47" rx="3"/>
+    <rect x="570" y="125" width="90" height="140" fill="#FFD4A3"/>
+    <rect x="740" y="125" width="90" height="140" fill="#8B6F47" rx="3"/>
+    <rect x="750" y="135" width="70" height="120" fill="#FFD4A3"/>
+    <rect x="890" y="135" width="70" height="120" fill="#8B6F47" rx="3"/>
+    <rect x="900" y="145" width="50" height="100" fill="#E8D5C4"/>
+    <rect x="50" y="290" width="1100" height="10" fill="#8B6F47"/>
+    <rect x="100" y="300" width="40" height="130" fill="#A8B5A0" rx="2"/><rect x="145" y="300" width="40" height="130" fill="#A8B5A0" rx="2"/>
+    <rect x="190" y="300" width="40" height="130" fill="#A8B5A0" rx="2"/><rect x="235" y="300" width="40" height="130" fill="#A8B5A0" rx="2"/>
+    <rect x="280" y="300" width="40" height="130" fill="#A8B5A0" rx="2"/>
+    <circle cx="135" cy="365" r="2" fill="#8B6F47"/><circle cx="180" cy="365" r="2" fill="#8B6F47"/>
+    <circle cx="225" cy="365" r="2" fill="#8B6F47"/><circle cx="270" cy="365" r="2" fill="#8B6F47"/><circle cx="315" cy="365" r="2" fill="#8B6F47"/>
+    <polygon points="110,90 240,90 300,450 50,450" fill="#FFE5B4" opacity="0.15"/>
+    <polygon points="360,110 470,110 520,450 300,450" fill="#FFE5B4" opacity="0.12"/>
+  </svg>`,
+
+  teachers: `<svg viewBox="0 0 1200 450" preserveAspectRatio="xMidYMid slice">
+    <defs><linearGradient id="teachWall" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#E8D5C4"/><stop offset="100%" stop-color="#D4A574"/></linearGradient></defs>
+    <rect width="1200" height="450" fill="url(#teachWall)"/>
+    <rect x="850" y="50" width="250" height="200" fill="#8B6F47" rx="3"/>
+    <rect x="860" y="60" width="110" height="85" fill="#FFD4A3"/><rect x="980" y="60" width="110" height="85" fill="#FFD4A3"/>
+    <rect x="860" y="155" width="110" height="85" fill="#FFC896"/><rect x="980" y="155" width="110" height="85" fill="#FFC896"/>
+    <rect x="50" y="60" width="300" height="8" fill="#8B6F47"/><rect x="50" y="140" width="300" height="8" fill="#8B6F47"/>
+    <rect x="60" y="70" width="12" height="65" fill="#C67B5C"/><rect x="75" y="70" width="10" height="65" fill="#A8B5A0"/>
+    <rect x="88" y="70" width="14" height="65" fill="#D4A574"/><rect x="105" y="70" width="11" height="65" fill="#8B6F47"/>
+    <rect x="119" y="70" width="13" height="65" fill="#C67B5C"/><rect x="135" y="70" width="15" height="65" fill="#E8D5C4"/>
+    <rect x="153" y="70" width="12" height="65" fill="#A8B5A0"/><rect x="168" y="70" width="14" height="65" fill="#D4A574"/>
+    <rect x="185" y="70" width="11" height="65" fill="#C67B5C"/><rect x="199" y="70" width="13" height="65" fill="#8B6F47"/>
+    <rect x="215" y="70" width="12" height="65" fill="#A8B5A0"/><rect x="230" y="70" width="14" height="65" fill="#D4A574"/>
+    <rect x="247" y="70" width="12" height="65" fill="#C67B5C"/><rect x="262" y="70" width="15" height="65" fill="#E8D5C4"/>
+    <rect x="280" y="70" width="12" height="65" fill="#A8B5A0"/><rect x="295" y="70" width="14" height="65" fill="#8B6F47"/>
+    <rect x="60" y="150" width="12" height="65" fill="#D4A574"/><rect x="75" y="150" width="10" height="65" fill="#C67B5C"/>
+    <rect x="88" y="150" width="14" height="65" fill="#A8B5A0"/><rect x="105" y="150" width="11" height="65" fill="#8B6F47"/>
+    <rect x="119" y="150" width="13" height="65" fill="#D4A574"/><rect x="135" y="150" width="15" height="65" fill="#C67B5C"/>
+    <circle cx="600" cy="100" r="40" fill="#FAF7F2" stroke="#8B6F47" stroke-width="3"/>
+    <line x1="600" y1="100" x2="600" y2="75" stroke="#4A3728" stroke-width="3"/>
+    <line x1="600" y1="100" x2="618" y2="108" stroke="#4A3728" stroke-width="2"/>
+    <circle cx="600" cy="100" r="3" fill="#4A3728"/>
+    <rect x="150" y="300" width="300" height="20" fill="#8B6F47" rx="2"/><rect x="170" y="320" width="10" height="120" fill="#6B5037"/><rect x="420" y="320" width="10" height="120" fill="#6B5037"/>
+    <rect x="600" y="310" width="350" height="20" fill="#8B6F47" rx="2"/><rect x="620" y="330" width="10" height="110" fill="#6B5037"/><rect x="920" y="330" width="10" height="110" fill="#6B5037"/>
+    <rect x="200" y="280" width="20" height="25" fill="#C67B5C" rx="2"/><rect x="350" y="275" width="60" height="30" fill="#FAF7F2" rx="2"/>
+    <rect x="650" y="285" width="20" height="25" fill="#A8B5A0" rx="2"/><rect x="800" y="280" width="70" height="35" fill="#FAF7F2" rx="2"/>
+    <line x1="810" y1="290" x2="860" y2="290" stroke="#8B6F47" stroke-width="0.5"/>
+    <line x1="810" y1="300" x2="855" y2="300" stroke="#8B6F47" stroke-width="0.5"/>
+    <rect x="0" y="430" width="1200" height="20" fill="#A8805A"/>
+  </svg>`,
+
+  evening: `<svg viewBox="0 0 1200 450" preserveAspectRatio="xMidYMid slice">
+    <defs><linearGradient id="eveningWall" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#C67B5C"/><stop offset="100%" stop-color="#8B6F47"/></linearGradient><radialGradient id="lampLight"><stop offset="0%" stop-color="#FFE5B4" stop-opacity="0.8"/><stop offset="100%" stop-color="#FFE5B4" stop-opacity="0"/></radialGradient></defs>
+    <rect width="1200" height="450" fill="url(#eveningWall)"/>
+    <rect x="800" y="50" width="300" height="250" fill="#6B5037" rx="3"/>
+    <rect x="810" y="60" width="135" height="110" fill="#FF8C42"/><rect x="955" y="60" width="135" height="110" fill="#FF8C42"/>
+    <rect x="810" y="180" width="135" height="110" fill="#C67B5C"/><rect x="955" y="180" width="135" height="110" fill="#C67B5C"/>
+    <circle cx="880" cy="120" r="25" fill="#FFD700" opacity="0.7"/>
+    <rect x="100" y="280" width="600" height="25" fill="#6B5037" rx="3"/>
+    <rect x="120" y="305" width="15" height="140" fill="#4A3728"/><rect x="665" y="305" width="15" height="140" fill="#4A3728"/>
+    <circle cx="200" cy="240" r="150" fill="url(#lampLight)"/>
+    <rect x="195" y="220" width="10" height="60" fill="#4A3728"/>
+    <path d="M160,220 Q200,200 240,220 L235,230 Q200,215 165,230 Z" fill="#D4A574"/>
+    <ellipse cx="200" cy="230" rx="40" ry="8" fill="#FFE5B4" opacity="0.6"/>
+    <rect x="300" y="255" width="80" height="50" fill="#FAF7F2" rx="2" transform="rotate(-3 340 280)"/>
+    <rect x="400" y="250" width="90" height="55" fill="#FAF7F2" rx="2" transform="rotate(2 445 277)"/>
+    <line x1="410" y1="265" x2="480" y2="265" stroke="#8B6F47" stroke-width="0.5"/>
+    <line x1="410" y1="275" x2="475" y2="275" stroke="#8B6F47" stroke-width="0.5"/>
+    <line x1="410" y1="285" x2="470" y2="285" stroke="#8B6F47" stroke-width="0.5"/>
+    <rect x="520" y="260" width="60" height="40" fill="#FAF7F2" rx="2"/>
+    <line x1="500" y1="270" x2="520" y2="290" stroke="#4A3728" stroke-width="2"/>
+    <rect x="150" y="255" width="100" height="35" fill="#C67B5C" rx="2"/><rect x="150" y="250" width="100" height="8" fill="#A86B4C" rx="2"/>
+    <rect x="0" y="430" width="1200" height="20" fill="#4A3728"/>
+  </svg>`,
+
+  night: `<svg viewBox="0 0 1200 450" preserveAspectRatio="xMidYMid slice">
+    <defs><linearGradient id="nightWall" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#6B5F37"/><stop offset="100%" stop-color="#4A3728"/></linearGradient><radialGradient id="nightLamp"><stop offset="0%" stop-color="#FFE5B4" stop-opacity="0.7"/><stop offset="100%" stop-color="#FFE5B4" stop-opacity="0"/></radialGradient></defs>
+    <rect width="1200" height="450" fill="url(#nightWall)"/>
+    <rect x="700" y="40" width="400" height="300" fill="#3D2818" rx="3"/>
+    <rect x="715" y="55" width="180" height="135" fill="#2A1F14"/><rect x="905" y="55" width="180" height="135" fill="#2A1F14"/>
+    <rect x="715" y="200" width="180" height="125" fill="#1F1710"/><rect x="905" y="200" width="180" height="125" fill="#1F1710"/>
+    <rect x="730" y="140" width="15" height="40" fill="#4A3728"/><rect x="750" y="120" width="20" height="60" fill="#4A3728"/>
+    <rect x="775" y="150" width="12" height="30" fill="#4A3728"/><rect x="800" y="130" width="18" height="50" fill="#4A3728"/>
+    <rect x="825" y="145" width="15" height="35" fill="#4A3728"/><rect x="850" y="125" width="22" height="55" fill="#4A3728"/>
+    <rect x="878" y="140" width="15" height="40" fill="#4A3728"/>
+    <rect x="755" y="130" width="4" height="4" fill="#FFD700" opacity="0.8"/><rect x="765" y="145" width="4" height="4" fill="#FFD700" opacity="0.6"/>
+    <rect x="805" y="140" width="4" height="4" fill="#FFD700" opacity="0.7"/><rect x="855" y="135" width="4" height="4" fill="#FFD700" opacity="0.8"/>
+    <rect x="865" y="155" width="4" height="4" fill="#FFD700" opacity="0.6"/>
+    <circle cx="1000" cy="90" r="20" fill="#FAF7F2" opacity="0.8"/>
+    <circle cx="920" cy="70" r="1.5" fill="#FAF7F2" opacity="0.7"/><circle cx="960" cy="100" r="1" fill="#FAF7F2" opacity="0.6"/>
+    <circle cx="1050" cy="80" r="1.5" fill="#FAF7F2" opacity="0.7"/><circle cx="1080" cy="120" r="1" fill="#FAF7F2" opacity="0.5"/>
+    <rect x="50" y="300" width="550" height="25" fill="#3D2818" rx="3"/>
+    <rect x="70" y="325" width="15" height="120" fill="#2A1F14"/><rect x="565" y="325" width="15" height="120" fill="#2A1F14"/>
+    <circle cx="150" cy="260" r="180" fill="url(#nightLamp)"/>
+    <rect x="145" y="240" width="10" height="60" fill="#2A1F14"/>
+    <path d="M110,240 Q150,220 190,240 L185,250 Q150,235 115,250 Z" fill="#C67B5C"/>
+    <ellipse cx="150" cy="250" rx="45" ry="10" fill="#FFE5B4" opacity="0.5"/>
+    <rect x="350" y="275" width="30" height="30" fill="#C67B5C" rx="3"/>
+    <path d="M380,285 Q395,290 380,300" stroke="#C67B5C" stroke-width="2" fill="none"/>
+    <path d="M355,270 Q360,260 365,270" stroke="#D4A574" stroke-width="2" fill="none" opacity="0.5"/>
+    <path d="M365,268 Q370,258 375,268" stroke="#D4A574" stroke-width="2" fill="none" opacity="0.5"/>
+    <rect x="230" y="275" width="80" height="35" fill="#FAF7F2" rx="2"/>
+    <line x1="240" y1="285" x2="300" y2="285" stroke="#8B6F47" stroke-width="0.5"/>
+    <line x1="240" y1="295" x2="295" y2="295" stroke="#8B6F47" stroke-width="0.5"/>
+    <rect x="0" y="430" width="1200" height="20" fill="#2A1F14"/>
+  </svg>`
+};
+
+const characters = {
+  vera: (mood='neutral') => `<svg viewBox="0 0 180 300" xmlns="http://www.w3.org/2000/svg">
+    <ellipse cx="90" cy="55" rx="45" ry="50" fill="#5C3A21"/>
+    <path d="M50,55 Q45,100 55,130 L65,120 Q60,90 65,60 Z" fill="#5C3A21"/>
+    <path d="M130,55 Q135,100 125,130 L115,120 Q120,90 115,60 Z" fill="#5C3A21"/>
+    <ellipse cx="90" cy="70" rx="35" ry="40" fill="#F4D4B0"/>
+    <ellipse cx="78" cy="68" rx="3" ry="3.5" fill="#4A3728"/><ellipse cx="102" cy="68" rx="3" ry="3.5" fill="#4A3728"/>
+    <circle cx="78" cy="68" r="10" fill="none" stroke="#4A3728" stroke-width="1.5"/>
+    <circle cx="102" cy="68" r="10" fill="none" stroke="#4A3728" stroke-width="1.5"/>
+    <line x1="88" y1="68" x2="92" y2="68" stroke="#4A3728" stroke-width="1.5"/>
+    <path d="M70,58 Q78,55 86,58" stroke="#4A3728" stroke-width="1.5" fill="none"/>
+    <path d="M94,58 Q102,55 110,58" stroke="#4A3728" stroke-width="1.5" fill="none"/>
+    ${mood==='smile'?'<path d="M82,88 Q90,94 98,88" stroke="#8B4A3C" stroke-width="1.5" fill="none"/>':mood==='thoughtful'?'<path d="M84,90 L96,90" stroke="#8B4A3C" stroke-width="1.5" fill="none"/>':mood==='serious'?'<path d="M84,90 Q90,88 96,90" stroke="#8B4A3C" stroke-width="1.5" fill="none"/>':'<path d="M83,88 Q90,92 97,88" stroke="#8B4A3C" stroke-width="1.5" fill="none"/>'}
+    <rect x="82" y="105" width="16" height="15" fill="#F4D4B0"/>
+    <path d="M50,120 L130,120 L140,300 L40,300 Z" fill="#8B6F47"/>
+    <path d="M75,120 L90,140 L105,120 L100,160 L80,160 Z" fill="#E8D5C4"/>
+    <path d="M75,120 L90,135 L85,120 Z" fill="#FAF7F2"/><path d="M105,120 L90,135 L95,120 Z" fill="#FAF7F2"/>
+  </svg>`,
+  zhenya: (mood='neutral') => `<svg viewBox="0 0 180 300" xmlns="http://www.w3.org/2000/svg">
+    <ellipse cx="90" cy="50" rx="40" ry="42" fill="#6B4423"/>
+    <path d="M55,50 Q50,80 60,100 L70,95 Q65,75 68,55 Z" fill="#6B4423"/>
+    <path d="M125,50 Q130,80 120,100 L110,95 Q115,75 112,55 Z" fill="#6B4423"/>
+    <ellipse cx="90" cy="68" rx="32" ry="36" fill="#F4D4B0"/>
+    ${mood==='sad'?'<path d="M75,68 Q78,72 81,68" stroke="#4A3728" stroke-width="1.5" fill="none"/><path d="M99,68 Q102,72 105,68" stroke="#4A3728" stroke-width="1.5" fill="none"/>':'<ellipse cx="78" cy="68" rx="2.5" ry="3" fill="#4A3728"/><ellipse cx="102" cy="68" rx="2.5" ry="3" fill="#4A3728"/>'}
+    <path d="M70,58 Q78,56 86,60" stroke="#4A3728" stroke-width="1.5" fill="none"/>
+    <path d="M94,60 Q102,56 110,58" stroke="#4A3728" stroke-width="1.5" fill="none"/>
+    ${mood==='sad'?'<path d="M84,90 Q90,86 96,90" stroke="#8B4A3C" stroke-width="1.5" fill="none"/>':'<path d="M85,88 L95,88" stroke="#8B4A3C" stroke-width="1.5" fill="none"/>'}
+    <rect x="83" y="100" width="14" height="14" fill="#F4D4B0"/>
+    <path d="M55,115 L125,115 L135,300 L45,300 Z" fill="#4A5568"/>
+    <path d="M78,115 L90,130 L102,115 L98,145 L82,145 Z" fill="#FAF7F2"/>
+    <path d="M88,130 L92,130 L93,160 L87,160 Z" fill="#C67B5C"/>
+  </svg>`,
+  dima: (mood='neutral') => `<svg viewBox="0 0 180 300" xmlns="http://www.w3.org/2000/svg">
+    <ellipse cx="90" cy="48" rx="38" ry="38" fill="#3D2818"/>
+    <path d="M55,45 Q60,30 90,28 Q120,30 125,45 L125,55 Q120,40 90,38 Q60,40 55,55 Z" fill="#3D2818"/>
+    <ellipse cx="90" cy="68" rx="33" ry="37" fill="#F4D4B0"/>
+    <ellipse cx="78" cy="68" rx="3" ry="3" fill="#4A3728"/><ellipse cx="102" cy="68" rx="3" ry="3" fill="#4A3728"/>
+    <path d="M70,58 Q78,54 86,58" stroke="#3D2818" stroke-width="2" fill="none"/>
+    <path d="M94,58 Q102,54 110,58" stroke="#3D2818" stroke-width="2" fill="none"/>
+    ${mood==='smirk'?'<path d="M82,88 Q90,92 98,86" stroke="#8B4A3C" stroke-width="1.5" fill="none"/>':mood==='angry'?'<path d="M82,90 L98,90" stroke="#8B4A3C" stroke-width="2" fill="none"/>':'<path d="M82,88 Q90,93 98,88" stroke="#8B4A3C" stroke-width="1.5" fill="none"/>'}
+    <rect x="82" y="102" width="16" height="14" fill="#F4D4B0"/>
+    <path d="M50,118 L130,118 L140,300 L40,300 Z" fill="#A86B4C"/>
+    <path d="M75,118 L90,135 L105,118" stroke="#8B4A3C" stroke-width="1" fill="none"/>
+    <line x1="85" y1="135" x2="83" y2="160" stroke="#FAF7F2" stroke-width="1.5"/>
+    <line x1="95" y1="135" x2="97" y2="160" stroke="#FAF7F2" stroke-width="1.5"/>
+  </svg>`,
+  maria: (mood='neutral') => `<svg viewBox="0 0 180 300" xmlns="http://www.w3.org/2000/svg">
+    <ellipse cx="90" cy="52" rx="42" ry="45" fill="#7A5230"/>
+    <path d="M50,55 Q48,90 58,115 L68,108 Q62,85 65,58 Z" fill="#7A5230"/>
+    <path d="M130,55 Q132,90 122,115 L112,108 Q118,85 115,58 Z" fill="#7A5230"/>
+    <path d="M55,45 Q70,35 90,33 Q110,35 125,45 Q120,30 90,28 Q60,30 55,45 Z" fill="#7A5230"/>
+    <ellipse cx="90" cy="70" rx="34" ry="38" fill="#F4D4B0"/>
+    <ellipse cx="78" cy="70" rx="2.5" ry="3" fill="#4A3728"/><ellipse cx="102" cy="70" rx="2.5" ry="3" fill="#4A3728"/>
+    <rect x="68" y="63" width="20" height="14" rx="2" fill="none" stroke="#4A3728" stroke-width="1.2"/>
+    <rect x="92" y="63" width="20" height="14" rx="2" fill="none" stroke="#4A3728" stroke-width="1.2"/>
+    <line x1="88" y1="70" x2="92" y2="70" stroke="#4A3728" stroke-width="1.2"/>
+    <path d="M70,58 Q78,56 86,60" stroke="#4A3728" stroke-width="1.5" fill="none"/>
+    <path d="M94,60 Q102,56 110,58" stroke="#4A3728" stroke-width="1.5" fill="none"/>
+    ${mood==='tired'?'<path d="M83,90 Q90,88 97,90" stroke="#8B4A3C" stroke-width="1.5" fill="none"/>':'<path d="M84,88 Q90,92 96,88" stroke="#8B4A3C" stroke-width="1.5" fill="none"/>'}
+    <rect x="83" y="105" width="14" height="14" fill="#F4D4B0"/>
+    <path d="M50,120 L130,120 L140,300 L40,300 Z" fill="#6B5F37"/>
+    <path d="M75,120 L90,135 L105,120 L100,155 L80,155 Z" fill="#E8D5C4"/>
+    <circle cx="75" cy="140" r="4" fill="#C67B5C"/>
+  </svg>`,
+  zavuch: (mood='neutral') => `<svg viewBox="0 0 180 300" xmlns="http://www.w3.org/2000/svg">
+    <ellipse cx="90" cy="50" rx="40" ry="42" fill="#4A3728"/>
+    <path d="M55,50 Q52,85 62,110 L72,102 Q66,80 68,55 Z" fill="#4A3728"/>
+    <path d="M125,50 Q128,85 118,110 L108,102 Q114,80 112,55 Z" fill="#4A3728"/>
+    <ellipse cx="90" cy="68" rx="33" ry="37" fill="#F4D4B0"/>
+    <ellipse cx="78" cy="68" rx="2.5" ry="3" fill="#4A3728"/><ellipse cx="102" cy="68" rx="2.5" ry="3" fill="#4A3728"/>
+    <path d="M70,58 Q78,57 86,60" stroke="#4A3728" stroke-width="2" fill="none"/>
+    <path d="M94,60 Q102,57 110,58" stroke="#4A3728" stroke-width="2" fill="none"/>
+    <path d="M84,88 L96,88" stroke="#8B4A3C" stroke-width="1.5" fill="none"/>
+    <rect x="83" y="102" width="14" height="14" fill="#F4D4B0"/>
+    <path d="M50,118 L130,118 L140,300 L40,300 Z" fill="#3D2818"/>
+    <path d="M75,118 L90,135 L105,118 L100,160 L80,160 Z" fill="#FAF7F2"/>
+    <path d="M88,135 L92,135 L93,175 L87,175 Z" fill="#8B4A3C"/>
+  </svg>`,
+  parent: (mood='neutral') => `<svg viewBox="0 0 180 300" xmlns="http://www.w3.org/2000/svg">
+    <ellipse cx="90" cy="52" rx="43" ry="45" fill="#6B4423"/>
+    <path d="M50,55 Q48,95 58,125 L70,115 Q62,90 65,58 Z" fill="#6B4423"/>
+    <path d="M130,55 Q132,95 122,125 L110,115 Q118,90 115,58 Z" fill="#6B4423"/>
+    <ellipse cx="90" cy="70" rx="34" ry="38" fill="#F4D4B0"/>
+    <ellipse cx="78" cy="70" rx="2.5" ry="3" fill="#4A3728"/><ellipse cx="102" cy="70" rx="2.5" ry="3" fill="#4A3728"/>
+    <path d="M70,58 Q78,60 86,58" stroke="#4A3728" stroke-width="1.5" fill="none"/>
+    <path d="M94,58 Q102,60 110,58" stroke="#4A3728" stroke-width="1.5" fill="none"/>
+    ${mood==='worried'?'<path d="M83,90 Q90,86 97,90" stroke="#8B4A3C" stroke-width="1.5" fill="none"/>':'<path d="M84,88 Q90,92 96,88" stroke="#8B4A3C" stroke-width="1.5" fill="none"/>'}
+    <rect x="83" y="105" width="14" height="14" fill="#F4D4B0"/>
+    <path d="M50,120 L130,120 L140,300 L40,300 Z" fill="#A8B5A0"/>
+    <path d="M75,120 L90,135 L105,120" stroke="#8BA888" stroke-width="1" fill="none"/>
+    <path d="M70,115 Q90,125 110,115 L108,130 Q90,140 72,130 Z" fill="#C67B5C"/>
+  </svg>`
+};
+
+const scenes = [
+  {id:1,title:"Понедельник. Новая неделя",background:"morning",dialogs:[
+    {speaker:"",text:"Утренний свет пробивается сквозь шторы. Будильник показывает 7:00. На столе — собранный блокнот, чашка остывающего чая и сумка с документами. Сегодня начинается практика в школе № 37.",narration:true,next:1},
+    {speaker:"Внутренний монолог",text:"Странное чувство. Вроде бы мы столько говорили о работе педагога-психолога на занятиях, разбирали теорию, изучали методы диагностики... Но сегодня всё будет по-настоящему. Интересно, справлюсь ли я?",isThought:true,character:"heroine",mood:"thoughtful",
+      choices:[
+        {text:"Воодушевление и интерес: «Я столько ждала этого дня! Хочется скорее начать»",nextDialog:2,stats:{counseling:1,reflection:1}},
+        {text:"Лёгкое волнение: «Хочу сначала присмотреться, понять, как всё устроено»",nextDialog:2,stats:{diagnostics:1,reflection:1}},
+        {text:"Решимость: «Готова сразу включиться в работу и помочь»",nextDialog:2,stats:{interaction:1,counseling:1}}
+      ]},
+    {speaker:"",text:"Ты одеваешься, проверяешь документы и выходишь из дома. Осенний город встречает прохладным воздухом и золотыми листьями. Через полчаса ты у ворот школы № 37.",narration:true,next:3},
+    {speaker:"Вера Александровна",text:"Доброе утро! Рада, что ты добралась. Проходи, располагайся. У нас впереди насыщенная неделя.",character:"vera",mood:"smile",next:4},
+    {speaker:"Вера Александровна",text:"Сразу скажу: школьный психолог — это не человек, который просто проводит тесты и даёт советы. Наша работа гораздо шире. Мы помогаем детям, педагогам, родителям находить ресурсы для развития и решения сложных ситуаций.",character:"vera",mood:"neutral",next:5},
+    {speaker:"Вера Александровна",text:"Сегодня начнём с наблюдения и знакомства со школой. Я покажу тебе кабинет, расскажу о направлениях работы, познакомлю с коллегами. Как ты себя чувствуешь перед началом?",character:"vera",mood:"smile",
+      choices:[
+        {text:"«Да, конечно! Я очень хочу начать»",nextDialog:6,stats:{counseling:1}},
+        {text:"«Спасибо. Мне важно понять, с чего лучше начать»",nextDialog:6,stats:{diagnostics:1}},
+        {text:"«Честно говоря, немного волнуюсь, но готова попробовать»",nextDialog:6,stats:{reflection:1}}
+      ]},
+    {speaker:"Вера Александровна",text:"Это нормально — волноваться. Волнение говорит о том, что тебе не всё равно. Пойдём, я покажу тебе наше рабочее пространство.",character:"vera",mood:"smile",next:"end"}
+  ]},
+  {id:2,title:"Кабинет психолога",background:"office",dialogs:[
+    {speaker:"",text:"Кабинет Веры Александровны уютный и тёплый. Книжные полки, мягкие кресла, растения на подоконнике. Настольная лампа создаёт приятный свет.",narration:true,next:1},
+    {speaker:"Вера Александровна",text:"Вот наше рабочее пространство. Здесь я принимаю детей, провожу консультации, работаю с документами. Каждое направление деятельности требует своего подхода.",character:"vera",mood:"neutral",next:2},
+    {speaker:"Вера Александровна",text:"У нас несколько основных направлений: диагностическое — изучаем особенности развития детей; консультативное — помогаем детям, родителям, педагогам; коррекционно-развивающее — работаем над развитием навыков; профилактическое — предупреждаем проблемы.",character:"vera",mood:"neutral",next:3},
+    {speaker:"Вера Александровна",text:"Есть ещё просветительское, экспертное и организационно-методическое направления. Работа психолога — это не только общение с детьми, но и взаимодействие со всеми участниками образовательного процесса.",character:"vera",mood:"thoughtful",next:4},
+    {speaker:"Вера Александровна",text:"Кстати, мне кажется, здесь назревает проблема. Классный руководитель 8 «Б» жалуется на постоянные конфликты. Особенно меня беспокоит ситуация между Димой и Женей.",character:"vera",mood:"serious",next:5},
+    {speaker:"Вера Александровна",text:"Но прежде чем что-либо предпринимать, нам нужно разобраться, что происходит на самом деле. Как думаешь, с чего стоит начать работу?",character:"vera",mood:"thoughtful",
+      choices:[
+        {text:"«Может быть, сразу провести диагностику всего класса?»",nextDialog:6,stats:{diagnostics:2}},
+        {text:"«Поговорить с классным руководителем и собрать первичную информацию»",nextDialog:7,stats:{interaction:2,diagnostics:1}},
+        {text:"«Понаблюдать за взаимодействием учеников в естественных условиях»",nextDialog:8,stats:{diagnostics:2,reflection:1}},
+        {text:"«Пригласить Диму и Женю на совместную беседу»",nextDialog:9,stats:{counseling:1}}
+      ]},
+    {speaker:"Вера Александровна",text:"Диагностика — важный инструмент, но начинать с неё без сбора информации не стоит. Сначала нужно понять контекст, узнать мнение педагогов, понаблюдать за ситуацией. Иначе мы можем получить данные, которые не отражают реальность.",character:"vera",mood:"thoughtful",next:10},
+    {speaker:"Вера Александровна",text:"Отличная идея! Классный руководитель знает детей давно, видит их в разных ситуациях. Её наблюдения помогут нам составить первичное представление о происходящем.",character:"vera",mood:"smile",next:10},
+    {speaker:"Вера Александровна",text:"Молодец! Наблюдение — один из самых важных методов. Мы увидим, как дети взаимодействуют в естественной среде. Сегодня как раз будет урок в 8 «Б», можем пойти и посмотреть.",character:"vera",mood:"smile",next:10},
+    {speaker:"Вера Александровна",text:"Хорошая идея, но давай подумаем: если мы пригласим их вместе сейчас, когда ситуация напряжённая, это может усилить конфликт. Сначала нужно понять, что происходит, собрать информацию, а потом уже планировать встречи. Не торопимся.",character:"vera",mood:"thoughtful",next:10},
+    {speaker:"Вера Александровна",text:"Видишь, профессиональная работа начинается со сбора информации и определения запроса. Мы не можем действовать поспешно. Давай пойдём на урок и посмотрим, что происходит в классе.",character:"vera",mood:"neutral",next:"end"}
+  ]},
+  {id:3,title:"8 «Б». За партой",background:"classroom",dialogs:[
+    {speaker:"",text:"Вы с Верой Александровной садитесь на заднюю парту. Урок начинается. Учитель объясняет тему, но атмосфера в классе напряжённая.",narration:true,next:1},
+    {speaker:"",text:"Дима сидит в центре класса, активно жестикулирует, шепчется с соседями. Женя сидит у окна, старается не привлекать внимания, смотрит в тетрадь.",narration:true,characters:["dima","zhenya"],next:2},
+    {speaker:"",text:"В какой-то момент Дима отпускает очередную насмешку в адрес Жени. Несколько учеников смеются, кто-то отворачивается, а Женя опускает глаза и сжимается.",narration:true,characters:["dima","zhenya"],dimaMood:"smirk",zhenyaMood:"sad",next:3},
+    {speaker:"Вера Александровна",text:"Что ты заметила? Как думаешь, мы наблюдаем обычный конфликт или здесь есть признаки систематической травли? На что стоит обратить внимание прежде всего?",character:"vera",mood:"thoughtful",
+      choices:[
+        {text:"«Нужно оценить повторяемость и характер поведения — это разовый эпизод или система?»",nextDialog:4,stats:{diagnostics:2,reflection:1}},
+        {text:"«Обратить внимание на реакции Жени и других учеников — как они себя чувствуют?»",nextDialog:5,stats:{counseling:2,diagnostics:1}},
+        {text:"«Выяснить, как часто происходят подобные эпизоды и как давно это продолжается»",nextDialog:6,stats:{diagnostics:2}},
+        {text:"«Сразу предложить наказать Диму, чтобы прекратить такое поведение»",nextDialog:7,stats:{interaction:1}}
+      ]},
+    {speaker:"Вера Александровна",text:"Точно! Повторяемость — ключевой критерий. Если это происходит систематически, а не разово, мы имеем дело с более серьёзной проблемой. Нужно собрать информацию о том, как часто это происходит.",character:"vera",mood:"smile",next:8},
+    {speaker:"Вера Александровна",text:"Очень важно! Реакции участников ситуации многое нам говорят. Женя явно страдает, а другие ученики либо поддерживают Диму, либо молчат. Это говорит о том, что ситуация влияет на весь класс.",character:"vera",mood:"thoughtful",next:8},
+    {speaker:"Вера Александровна",text:"Верно! Нам нужно понять хронологию событий. Когда это началось? Как часто повторяется? Что предшествует таким эпизодам? Это поможет нам увидеть картину целиком.",character:"vera",mood:"smile",next:8},
+    {speaker:"Вера Александровна",text:"Подожди, давай подумаем. Наказание может временно прекратить поведение, но не решит проблему. Более того, Дима может затаить обиду, а ситуация уйдёт в тень. Нам нужно понять причины, а не просто бороться с последствиями.",character:"vera",mood:"serious",next:8},
+    {speaker:"Вера Александровна",text:"Важно помнить: мы не можем диагностировать буллинг по одному эпизоду. Нужно оценивать систематичность, дисбаланс сил, повторяемость и безопасность участников. Собирать информацию из нескольких источников. Пойдём, обсудим это подробнее.",character:"vera",mood:"thoughtful",next:"end"}
+  ]},
+  {id:4,title:"Школьный коридор. Незапланированный разговор",background:"corridor",dialogs:[
+    {speaker:"",text:"После уроков ты идёшь по коридору и замечаешь Женю. Он стоит у окна, смотрит на улицу, один.",narration:true,next:1},
+    {speaker:"",text:"Это возможность начать разговор. Как ты поступишь?",narration:true,character:"zhenya",zhenyaMood:"sad",
+      choices:[
+        {text:"«Я заметила, что на уроке тебе было некомфортно. Хочешь рассказать, что произошло?»",nextDialog:2,stats:{counseling:2,reflection:1}},
+        {text:"«Почему ты позволяешь Диме так с собой обращаться?»",nextDialog:3,stats:{counseling:1}},
+        {text:"«Тебе нужно научиться давать отпор»",nextDialog:4,stats:{correction:1}},
+        {text:"«Я не буду тебя торопить, но если захочешь поговорить, я готова выслушать»",nextDialog:5,stats:{counseling:3,reflection:1}}
+      ]},
+    {speaker:"Женя",text:"Ну... да. Просто... не знаю, что делать. Дима постоянно что-то говорит, а все смеются. Я стараюсь не обращать внимания, но получается плохо.",character:"zhenya",mood:"sad",next:6},
+    {speaker:"Женя",text:"Я не позволяю. Просто... не знаю, как реагировать. Если начну отвечать, будет только хуже. А если молчу, он продолжает.",character:"zhenya",mood:"sad",next:6},
+    {speaker:"Женя",text:"Я уже пробовал. Но тогда он злится ещё больше. И другие ребята тоже начинают. Лучше уж молчать.",character:"zhenya",mood:"sad",next:6},
+    {speaker:"Женя",text:"Спасибо. Просто... я не знаю, стоит ли рассказывать. Это ведь не так серьёзно, наверное. Другие ребята через такое проходят.",character:"zhenya",mood:"sad",next:7},
+    {speaker:"",text:"Женя начинает рассказывать. Оказывается, ситуация продолжается уже несколько месяцев. Дима высмеивает его за внешность, за то, что он тихо говорит, за то, что мало общается.",narration:true,next:8},
+    {speaker:"Женя",text:"Иногда мне кажется, что я что-то не так делаю. Может, я действительно странный? Но мама говорит, что со мной всё нормально.",character:"zhenya",mood:"sad",next:9},
+    {speaker:"",text:"Важно показать Жене, что его чувства важны, что он не виноват в происходящем, и что есть взрослые, которые могут помочь.",narration:true,
+      choices:[
+        {text:"«То, что с тобой происходит, — это не нормально. Никто не заслуживает такого отношения. Ты не виноват»",nextDialog:10,stats:{counseling:2,reflection:1}},
+        {text:"«Давай подумаем, что мы можем сделать вместе. Ты не один»",nextDialog:11,stats:{counseling:2,correction:1}},
+        {text:"«Мне нужно рассказать Вере Александровне, она поможет»",nextDialog:12,stats:{interaction:2}}
+      ]},
+    {speaker:"Женя",text:"Спасибо... Я просто не знаю, что делать. Мама хочет поговорить с классным руководителем, но я боюсь, что станет ещё хуже.",character:"zhenya",mood:"sad",next:13},
+    {speaker:"Женя",text:"Может быть... Но я не знаю, как. Я не хочу, чтобы все узнали, что я жаловался.",character:"zhenya",mood:"neutral",next:13},
+    {speaker:"Женя",text:"Только, пожалуйста, не говорите всем в классе. Я не хочу, чтобы Дима узнал, что я рассказывал.",character:"zhenya",mood:"neutral",next:13},
+    {speaker:"",text:"Ты понимаешь важность конфиденциальности, но также понимаешь, что ситуация требует вмешательства взрослых. Нужно обсудить это с Верой Александровной.",narration:true,next:"end"}
+  ]},
+  {id:5,title:"Учительская. Взгляд со стороны",background:"teachers",dialogs:[
+    {speaker:"",text:"Вы с Верой Александровной заходите в учительскую. Там Мария Ивановна и завуч обсуждают рабочие вопросы.",narration:true,next:1},
+    {speaker:"Мария Ивановна",text:"А, Вера Александровна! Как раз вовремя. Я уже не знаю, что с ними делать. Дима постоянно что-то выкрикивает, Женя молчит. Но, может быть, они просто не могут поделить между собой место в классе? У подростков такое бывает.",character:"maria",mood:"tired",next:2},
+    {speaker:"Завуч",text:"Нам важно понимать, какие меры будут предприняты. Конфликты мешают учебному процессу. Другие ученики тоже страдают.",character:"zavuch",mood:"neutral",next:3},
+    {speaker:"Вера Александровна",text:"Я понимаю вашу обеспокоенность. Давайте разберёмся вместе. Что вы наблюдали? Как часто это происходит?",character:"vera",mood:"neutral",next:4},
+    {speaker:"Мария Ивановна",text:"Ну, Дима активный, общительный. Может, просто хочет внимания? А Женя... он тихий, замкнутый. Может, ему нужно научиться общаться?",character:"maria",mood:"tired",next:5},
+    {speaker:"",text:"Как вы ответите на это? Профессиональная дилемма: как выстроить взаимодействие с педагогами?",narration:true,
+      choices:[
+        {text:"«Мария Ивановна, вы недостаточно контролируете ситуацию в классе»",nextDialog:6,stats:{interaction:1}},
+        {text:"«Важно понимать, что это не просто подростковая ссора. Нужен системный подход и совместная работа»",nextDialog:7,stats:{interaction:3,reflection:1}},
+        {text:"«Давайте договоримся о наблюдении за динамикой отношений в классе»",nextDialog:8,stats:{diagnostics:2,interaction:1}},
+        {text:"«Нужно согласовать дальнейшие действия с администрацией и наставником»",nextDialog:9,stats:{interaction:2,reflection:1}}
+      ]},
+    {speaker:"Вера Александровна",text:"Подожди, давай подумаем. Обвинения не помогут решить проблему. Нам нужно работать вместе, а не искать виноватых. Мария Ивановна знает свой класс лучше всех, её опыт важен.",character:"vera",mood:"serious",next:10},
+    {speaker:"Вера Александровна",text:"Отлично сказано! Действительно, нужен системный подход. Мы не можем просто наказать одного ученика или сказать другому «научись общаться». Проблема глубже, и решать её нужно вместе.",character:"vera",mood:"smile",next:10},
+    {speaker:"Вера Александровна",text:"Хорошая идея. Наблюдение поможет нам увидеть динамику, понять, что работает, а что нет. Мы сможем собирать данные и корректировать наши действия.",character:"vera",mood:"smile",next:10},
+    {speaker:"Вера Александровна",text:"Верно. Важно, чтобы все действия были согласованы. Мы не можем действовать в одиночку, нужна координация с администрацией, классным руководителем, родителями.",character:"vera",mood:"neutral",next:10},
+    {speaker:"Вера Александровна",text:"Коллеги, важно помнить: мы не можем разглашать личную информацию ребёнка всему педагогическому коллективу. Только те, кто непосредственно работает с ситуацией, должны знать детали. Это вопрос профессиональной этики и безопасности ребёнка.",character:"vera",mood:"serious",next:11},
+    {speaker:"Завуч",text:"Конечно, мы понимаем. Просто нам важно знать, что ситуация находится под контролем и мы принимаем меры.",character:"zavuch",mood:"neutral",next:12},
+    {speaker:"Вера Александровна",text:"Мы обязательно будем держать вас в курсе общих направлений работы, без нарушения конфиденциальности. Спасибо за понимание. Давайте договоримся о встрече на следующей неделе.",character:"vera",mood:"smile",next:"end"}
+  ]},
+  {id:6,title:"Кабинет психолога. Запрос от семьи",background:"office",dialogs:[
+    {speaker:"",text:"Вера Александровна получает звонок от мамы Жени. Та обеспокоена состоянием сына и хочет узнать, что происходит в школе.",narration:true,next:1},
+    {speaker:"Вера Александровна",text:"Мама Жени хочет встретиться. Она обеспокоена, говорит, что сын стал замкнутым, не хочет идти в школу. Как думаешь, как нам организовать взаимодействие с семьёй?",character:"vera",mood:"thoughtful",character2:"parent",parentMood:"worried",
+      choices:[
+        {text:"«Сразу рассказать родителю все подробности, полученные от Жени»",nextDialog:2,stats:{counseling:1}},
+        {text:"«Выслушать опасения родителя, обсудить наблюдаемые трудности и согласовать дальнейшие шаги»",nextDialog:3,stats:{counseling:3,interaction:2,reflection:1}},
+        {text:"«Пообещать, что конфликт будет решён за несколько дней»",nextDialog:4,stats:{counseling:1}},
+        {text:"«Отправить родителя разбираться с классным руководителем самостоятельно»",nextDialog:5,stats:{interaction:1}}
+      ]},
+    {speaker:"Вера Александровна",text:"Подожди. Мы не можем разглашать информацию, которую доверил нам ребёнок, без его согласия. Это нарушение конфиденциальности. Более того, родитель может отреагировать эмоционально, и ситуация ухудшится.",character:"vera",mood:"serious",next:6},
+    {speaker:"Вера Александровна",text:"Отличный подход! Мы выслушаем родителя, покажем, что понимаем её беспокойство, поделимся общими наблюдениями без нарушения конфиденциальности Жени и вместе согласуем план действий.",character:"vera",mood:"smile",next:6},
+    {speaker:"Вера Александровна",text:"Мы не можем давать таких обещаний. Ситуация сложная, и её решение требует времени. Если мы не справимся, родитель потеряет доверие к нам. Лучше быть честными и говорить о процессе, а не о сроках.",character:"vera",mood:"serious",next:6},
+    {speaker:"Вера Александровна",text:"Нет, это неправильно. Родитель — наш союзник, мы должны работать вместе. Если мы отправим её разбираться самостоятельно, это покажет, что нам всё равно. Мы должны быть партнёрами в решении проблемы.",character:"vera",mood:"serious",next:6},
+    {speaker:"Вера Александровна",text:"Важно помнить: если в ходе разговора обнаруживаются признаки угрозы психологической или физической безопасности ребёнка, мы обязаны действовать. Но сначала нужно понять, что происходит, выслушать все стороны.",character:"vera",mood:"thoughtful",next:7},
+    {speaker:"Вера Александровна",text:"Сотрудничество семьи и школы — ключ к успеху. Родитель должен чувствовать, что мы на одной стороне, что мы заботимся о благополучии ребёнка. Давай подготовимся к встрече.",character:"vera",mood:"smile",next:"end"}
+  ]},
+  {id:7,title:"Развилка. Твоё профессиональное решение",background:"evening",dialogs:[
+    {speaker:"",text:"Вечер. В кабинете психолога на столе лежат записи наблюдений, план сопровождения, листы с заметками. Вера Александровна смотрит на тебя.",narration:true,next:1},
+    {speaker:"Вера Александровна",text:"Мы собрали достаточно информации, чтобы обсудить дальнейшую работу. Теперь я хочу услышать твоё мнение. Какой план сопровождения ты предложила бы?",character:"vera",mood:"thoughtful",next:2},
+    {speaker:"",text:"Перед тобой несколько стратегий. Каждая имеет свои преимущества и ограничения.",narration:true,
+      choices:[
+        {text:"Диагностическая: систематизация информации, дальнейшее наблюдение, подбор методов изучения психологического климата",nextDialog:3,stats:{diagnostics:3,reflection:1}},
+        {text:"Консультативная: индивидуальная поддержка Жени, работа с запросами участников, взаимодействие с семьёй и педагогами",nextDialog:4,stats:{counseling:3,interaction:1}},
+        {text:"Коррекционно-развивающая: планирование работы с классом — развитие эмпатии, навыков общения, сотрудничества",nextDialog:5,stats:{correction:3,interaction:1}},
+        {text:"Комплексная: сочетание диагностических, консультативных, профилактических и коррекционно-развивающих мероприятий",nextDialog:6,stats:{diagnostics:2,counseling:2,correction:2,interaction:2,reflection:1}}
+      ]},
+    {speaker:"Вера Александровна",text:"Диагностика важна, но не стоит забывать о других направлениях. Мы уже собрали немало информации. Теперь нужно действовать. Но твой интерес к анализу данных — это ценное качество.",character:"vera",mood:"thoughtful",next:7},
+    {speaker:"Вера Александровна",text:"Консультативная работа — основа нашей деятельности. Ты права, что нужно поддержать Женю и работать со всеми участниками. Но не забудь про диагностику и профилактику.",character:"vera",mood:"thoughtful",next:7},
+    {speaker:"Вера Александровна",text:"Коррекционно-развивающая работа с классом очень важна. Но сначала нужно понять, что именно развивать. Без диагностики мы можем работать не с тем, что нужно.",character:"vera",mood:"thoughtful",next:7},
+    {speaker:"Вера Александровна",text:"Отличный выбор! Комплексный подход — это именно то, что нужно в такой ситуации. Мы не можем ограничиться одним направлением. Проблема многогранна, и решение должно быть таким же.",character:"vera",mood:"smile",next:8},
+    {speaker:"Вера Александровна",text:"Давай составим план. Начнём с дальнейшей диагностики, параллельно будем работать с Женей, его семьёй, педагогами. А затем спланируем работу с классом. Главное — действовать последовательно и согласованно.",character:"vera",mood:"smile",next:"end"}
+  ]},
+  {id:8,title:"Пятница. Вечерняя рефлексия",background:"night",dialogs:[
+    {speaker:"",text:"Последний день практики. Тёплый вечерний свет, окно, чашка чая, блокнот, город за окном.",narration:true,next:1},
+    {speaker:"Вера Александровна",text:"Знаешь, за эту неделю ты увидела только небольшую часть нашей работы. Но уже смогла почувствовать, насколько она многогранна. Скажи, что оказалось для тебя самым интересным? А что было сложнее всего?",character:"vera",mood:"smile",
+      choices:[
+        {text:"«Мне было интереснее всего наблюдать за детьми и понимать, что стоит за их поведением»",nextDialog:2,stats:{diagnostics:2,reflection:1}},
+        {text:"«Больше всего запомнились разговоры с Женей — важно было найти правильный подход»",nextDialog:3,stats:{counseling:2,reflection:1}},
+        {text:"«Сложнее всего было взаимодействие с педагогами — нужно было найти баланс»",nextDialog:4,stats:{interaction:2,reflection:1}},
+        {text:"«Самым интересным было планирование дальнейшей работы — видеть картину целиком»",nextDialog:5,stats:{correction:2,reflection:2}}
+      ]},
+    {speaker:"Вера Александровна",text:"Наблюдение — это действительно важный навык. Ты учишься видеть не только поведение, но и его причины, контекст, эмоции. Это основа профессиональной работы.",character:"vera",mood:"smile",next:6},
+    {speaker:"Вера Александровна",text:"Консультативная работа требует большого внимания к деталям, эмпатии, умения слушать. Ты справилась хорошо. Важно помнить, что каждый ребёнок уникален, и подход должен быть индивидуальным.",character:"vera",mood:"smile",next:6},
+    {speaker:"Вера Александровна",text:"Взаимодействие с педагогами — это отдельное искусство. Нужно уважать их опыт, но при этом отстаивать интересы ребёнка. Ты учишься находить этот баланс.",character:"vera",mood:"thoughtful",next:6},
+    {speaker:"Вера Александровна",text:"Планирование — это то, что отличает профессионала. Ты учишься видеть не только текущую ситуацию, но и перспективы, возможные риски, ресурсы. Это очень ценно.",character:"vera",mood:"smile",next:6},
+    {speaker:"Вера Александровна",text:"Знаешь, за эту неделю ты показала, что умеешь учиться, анализировать, принимать решения. Это главное. Профессиональный путь начинается не с готовых ответов, а с вопросов и готовности развиваться.",character:"vera",mood:"smile",next:7},
+    {speaker:"Вера Александровна",text:"Помни: ты не обязана знать все ответы уже сегодня. Важно, что ты заинтересована, что ты готова учиться, что ты не боишься сложных ситуаций. Это и есть первый шаг в профессию.",character:"vera",mood:"smile",next:"end"}
+  ]}
+];
+
+const profiles = {
+  researcher:{title:"Исследователь",description:"Ты интересуешься диагностикой, анализом информации, изучением психологических процессов. Тебе нравится собирать данные, находить закономерности, понимать, что стоит за поведением людей.",
+    strengths:"Аналитическое мышление, внимательность к деталям, умение работать с информацией, системный подход.",
+    interests:"Психодиагностика, изучение межличностных отношений, исследование психологического климата, разработка диагностических программ.",
+    development:"Развивай навыки наблюдения, изучай различные диагностические методики, учись интерпретировать данные.",
+    opportunities:"Участие в исследовательских проектах, работа с диагностическим инструментарием, изучение психометрики."},
+  listener:{title:"Слушатель и проводник",description:"Ты склонна к консультированию, поддержке, индивидуальной работе. Тебе важно помочь человеку разобраться в себе, найти ресурсы, почувствовать поддержку.",
+    strengths:"Эмпатия, умение слушать, создание безопасного пространства, доверие людей.",
+    interests:"Индивидуальное консультирование, работа с детьми и подростками, поддержка в кризисных ситуациях, помощь в самоопределении.",
+    development:"Развивай навыки активного слушания, изучай различные подходы к консультированию, учись работать с разными возрастными группами.",
+    opportunities:"Волонтёрская работа на телефонах доверия, участие в программах наставничества, практика консультирования."},
+  creator:{title:"Создатель изменений",description:"Тебя привлекает коррекционно-развивающая, профилактическая и групповая работа. Ты хочешь создавать программы, которые помогают людям развиваться, меняться, становиться лучше.",
+    strengths:"Креативность, умение работать с группой, планирование мероприятий, вдохновение других.",
+    interests:"Разработка тренингов, проведение групповых занятий, профилактические программы, развитие социальных навыков.",
+    development:"Изучай методы групповой работы, развивай навыки фасилитации, учись создавать развивающие программы.",
+    opportunities:"Разработка и проведение тренингов, работа с детскими коллективами, создание профилактических программ."},
+  analyst:{title:"Профессиональный аналитик",description:"Ты склонна к рефлексии, планированию, оценке эффективности работы. Тебе важно понимать, что работает, а что нет, как улучшить процессы, как оценить результаты.",
+    strengths:"Критическое мышление, умение анализировать, планирование, оценка эффективности.",
+    interests:"Оценка программ, анализ эффективности вмешательств, планирование деятельности, методическая работа.",
+    development:"Развивай навыки оценки, изучай методы исследования эффективности, учись работать с данными.",
+    opportunities:"Участие в методической работе, оценка программ, анализ образовательных процессов."},
+  coordinator:{title:"Координатор взаимодействия",description:"Тебя интересует работа с педагогами, родителями, администрацией. Ты умеешь находить общий язык с разными людьми, организовывать взаимодействие, координировать усилия.",
+    strengths:"Коммуникабельность, организаторские способности, умение работать с разными аудиториями, дипломатичность.",
+    interests:"Взаимодействие с педагогическим коллективом, работа с родителями, организация сопровождения, координация специалистов.",
+    development:"Развивай навыки переговоров, изучай особенности работы с разными аудиториями, учись организовывать совместную деятельность.",
+    opportunities:"Организация родительских собраний, координация работы специалистов, взаимодействие с администрацией."},
+  complex:{title:"Комплексный специалист",description:"Ты интересуешься сочетанием различных направлений деятельности. Тебе важно видеть картину целиком, работать комплексно, охватывать разные аспекты проблемы.",
+    strengths:"Универсальность, системное мышление, умение видеть взаимосвязи, гибкость.",
+    interests:"Комплексное сопровождение, интеграция различных подходов, работа с разными направлениями деятельности.",
+    development:"Развивай навыки во всех направлениях, учись интегрировать различные подходы, развивай системное мышление.",
+    opportunities:"Работа в качестве педагога-психолога, комплексное сопровождение, координация различных видов деятельности."}
+};
+
+// ===== HERO SELECTION =====
+function initHeroSelection(){
+  const container=document.getElementById('heroOptions');
+  container.innerHTML='';
+  Object.keys(heroineVariants).forEach(key=>{
+    const h=heroineVariants[key];
+    const div=document.createElement('div');
+    div.className='hero-option';
+    div.dataset.style=key;
+    div.innerHTML=`
+      <div class="hero-avatar">${h.render('neutral')}</div>
+      <div class="hero-desc">${h.desc}</div>
+    `;
+    div.onclick=()=>selectHero(key);
+    container.appendChild(div);
+  });
+}
+
+function selectHero(style){
+  gameState.heroineStyle=style;
+  document.querySelectorAll('.hero-option').forEach(el=>{
+    el.classList.toggle('selected',el.dataset.style===style);
+  });
+  checkStartReady();
+}
+
+function checkStartReady(){
+  const nameInput=document.getElementById('playerName');
+  const btn=document.getElementById('startBtn');
+  if(gameState.heroineStyle && nameInput.value.trim().length>0){
+    btn.disabled=false;
+    btn.textContent='Начать историю';
+  } else {
+    btn.disabled=true;
+    if(!gameState.heroineStyle){
+      btn.textContent='Выбери персонажа';
+    } else {
+      btn.textContent='Введи своё имя';
+    }
+  }
+}
+
+// ===== GAME FUNCTIONS =====
+function initGame(){
+  updateStats();
+  loadScene(0);
+}
+
+function startGame(){
+  const nameInput=document.getElementById('playerName');
+  gameState.playerName=nameInput.value.trim()||'Герой';
+  if(!gameState.heroineStyle){showToast('Выбери персонажа');return;}
+  if(nameInput.value.trim().length===0){showToast('Введи своё имя');return;}
+  document.getElementById('loadingScreen').classList.add('hidden');
+  setTimeout(()=>{
+    document.getElementById('loadingScreen').style.display='none';
+    document.getElementById('game-container').style.display='flex';
+    document.getElementById('playerGreeting').textContent=`${gameState.playerName}, неделя из жизни педагога-психолога`;
+    initGame();
+  },800);
+}
+
+function continueGame(){
+  const saved=localStorage.getItem('novelSave');
+  if(saved){
+    const data=JSON.parse(saved);
+    Object.assign(gameState,data);
+    document.getElementById('loadingScreen').classList.add('hidden');
+    setTimeout(()=>{
+      document.getElementById('loadingScreen').style.display='none';
+      document.getElementById('game-container').style.display='flex';
+      document.getElementById('playerGreeting').textContent=`${gameState.playerName}, неделя из жизни педагога-психолога`;
+      loadScene(gameState.currentScene);
+      updateStats();
+      showToast('✓ Игра загружена');
+    },800);
+  }
+}
+
+function loadScene(sceneIndex){
+  if(sceneIndex>=scenes.length){showFinalScreen();return;}
+  gameState.currentScene=sceneIndex;
+  gameState.currentDialog=0;
+  if(!gameState.visitedScenes.includes(sceneIndex)) gameState.visitedScenes.push(sceneIndex);
+  const scene=scenes[sceneIndex];
+  const bg=document.getElementById('sceneBackground');
+  const charsLayer=document.getElementById('charactersLayer');
+  bg.innerHTML=backgrounds[scene.background]||backgrounds.morning;
+  bg.appendChild(charsLayer);
+  bg.classList.add('fade-in');
+  setTimeout(()=>bg.classList.remove('fade-in'),500);
+  loadDialog();
+  saveGame();
+}
+
+function loadDialog(){
+  const scene=scenes[gameState.currentScene];
+  const dialog=scene.dialogs[gameState.currentDialog];
+  if(!dialog) return;
+  const container=document.getElementById('dialogContainer');
+  container.innerHTML='';
+  container.classList.add('fade-in');
+  setTimeout(()=>container.classList.remove('fade-in'),500);
+  updateCharacters(dialog);
+  if(dialog.speaker){
+    const speakerEl=document.createElement('div');
+    speakerEl.className='speaker-name';
+    speakerEl.textContent=dialog.speaker;
+    container.appendChild(speakerEl);
+  }
+  const textEl=document.createElement('div');
+  textEl.className='dialog-text';
+  if(dialog.isThought) textEl.classList.add('inner-thought');
+  if(dialog.narration) textEl.classList.add('narration');
+  textEl.textContent=dialog.text;
+  container.appendChild(textEl);
+  if(dialog.choices){
+    const choicesEl=document.createElement('div');
+    choicesEl.className='choices-container';
+    dialog.choices.forEach((choice,index)=>{
+      const btn=document.createElement('button');
+      btn.className='choice-btn';
+      btn.textContent=choice.text;
+      btn.onclick=()=>makeChoice(index);
+      choicesEl.appendChild(btn);
+    });
+    container.appendChild(choicesEl);
+  } else if(dialog.next==="end"){
+    const nextBtn=document.createElement('button');
+    nextBtn.className='next-btn';
+    nextBtn.innerHTML='Продолжить <span class="arrow">→</span>';
+    nextBtn.onclick=()=>loadScene(gameState.currentScene+1);
+    container.appendChild(nextBtn);
+  } else {
+    const nextBtn=document.createElement('button');
+    nextBtn.className='next-btn';
+    nextBtn.innerHTML='Далее <span class="arrow">→</span>';
+    nextBtn.onclick=()=>{
+      gameState.history.push({scene:gameState.currentScene,dialog:gameState.currentDialog});
+      gameState.currentDialog=dialog.next;
+      loadDialog();
+    };
+    container.appendChild(nextBtn);
+  }
+}
+
+function updateCharacters(dialog){
+  const layer=document.getElementById('charactersLayer');
+  layer.innerHTML='';
+  const charsToShow=[];
+  if(dialog.character){
+    if(dialog.character==='heroine'){
+      charsToShow.push({id:'heroine',mood:dialog.mood||'neutral',pos:'right',speaking:true});
+    } else {
+      charsToShow.push({id:dialog.character,mood:dialog.mood||'neutral',pos:'right',speaking:true});
+    }
+  }
+  if(dialog.character2) charsToShow.push({id:dialog.character2,mood:dialog.parentMood||'neutral',pos:'left',speaking:false});
+  if(dialog.characters) dialog.characters.forEach((c,i)=>{
+    charsToShow.push({id:c,mood:i===0?(dialog.dimaMood||'neutral'):(dialog.zhenyaMood||'neutral'),pos:i===0?'left':'right',speaking:false});
+  });
+  charsToShow.forEach(c=>{
+    let svgContent='';
+    if(c.id==='heroine'){
+      if(gameState.heroineStyle && heroineVariants[gameState.heroineStyle]){
+        svgContent=heroineVariants[gameState.heroineStyle].render(c.mood);
+      } else {
+        svgContent=heroineVariants.anya.render(c.mood);
+      }
+    } else if(characters[c.id]){
+      svgContent=characters[c.id](c.mood);
+    }
+    if(svgContent){
+      const div=document.createElement('div');
+      div.className='character-portrait visible';
+      div.style.order=c.pos==='left'?0:2;
+      if(c.speaking) div.classList.add('speaking');
+      div.innerHTML=svgContent;
+      layer.appendChild(div);
+    }
+  });
+}
+
+function makeChoice(choiceIndex){
+  const scene=scenes[gameState.currentScene];
+  const dialog=scene.dialogs[gameState.currentDialog];
+  const choice=dialog.choices[choiceIndex];
+  gameState.history.push({scene:gameState.currentScene,dialog:gameState.currentDialog});
+  if(choice.stats){
+    const changedStats=[];
+    Object.keys(choice.stats).forEach(key=>{
+      gameState.stats[key]+=choice.stats[key];
+      changedStats.push(key);
+    });
+    updateStats(changedStats);
+  }
+  gameState.choices.push({scene:gameState.currentScene,dialog:gameState.currentDialog,choice:choiceIndex});
+  gameState.currentDialog=choice.nextDialog;
+  loadDialog();
+  saveGame();
+}
+
+function updateStats(changedKeys=[]){
+  const statsGrid=document.getElementById('statsGrid');
+  statsGrid.innerHTML='';
+  const statNames={diagnostics:{name:'Диагностика',icon:'🔍'},counseling:{name:'Консультирование',icon:'💬'},correction:{name:'Коррекционная работа',icon:'🌱'},reflection:{name:'Рефлексия',icon:'💭'},interaction:{name:'Взаимодействие',icon:'🤝'}};
+  Object.keys(gameState.stats).forEach(key=>{
+    const stat=statNames[key];
+    const value=gameState.stats[key];
+    const maxValue=15;
+    const percentage=Math.min((value/maxValue)*100,100);
+    const itemEl=document.createElement('div');
+    itemEl.className='stat-item';
+    if(changedKeys.includes(key)) itemEl.classList.add('pulse');
+    itemEl.innerHTML=`<div class="stat-name"><span class="stat-icon">${stat.icon}</span><span>${stat.name}</span></div><div class="stat-bar"><div class="stat-fill" style="width:${percentage}%"></div></div><div class="stat-value">${value}</div>`;
+    statsGrid.appendChild(itemEl);
+  });
+}
+
+function goBack(){
+  if(gameState.paused){showToast('⏸ Снимите паузу');return;}
+  if(gameState.history.length>0){
+    const prev=gameState.history.pop();
+    gameState.currentScene=prev.scene;
+    gameState.currentDialog=prev.dialog;
+    loadScene(gameState.currentScene);
+    showToast('← Предыдущий диалог');
+  } else {showToast('Это начало истории');}
+}
+
+function togglePause(){
+  gameState.paused=!gameState.paused;
+  const overlay=document.getElementById('pauseOverlay');
+  if(gameState.paused) overlay.classList.add('active');
+  else overlay.classList.remove('active');
+}
+
+function showMap(){
+  if(gameState.paused){showToast('⏸ Снимите паузу');return;}
+  const modalBody=document.getElementById('modalBody');
+  let html='<div class="modal-title">🗺 Карта сцен</div><ul class="map-list">';
+  scenes.forEach((scene,index)=>{
+    const visited=gameState.visitedScenes.includes(index);
+    const current=index===gameState.currentScene;
+    let status='',icon='🔒';
+    if(current){status='Текущая сцена';icon='▶';}
+    else if(visited){status='Пройдена';icon='✓';}
+    else{status='Недоступно';}
+    html+=`<li class="map-item ${current?'current':visited?'visited':'locked'}"><span class="map-item-icon">${icon}</span><div class="map-item-text"><div class="map-item-title">Сцена ${index+1}: ${scene.title}</div><div class="map-item-status">${status}</div></div></li>`;
+  });
+  html+='</ul>';
+  modalBody.innerHTML=html;
+  document.getElementById('modalOverlay').classList.add('active');
+}
+
+function manualSave(){
+  if(gameState.paused){showToast('⏸ Снимите паузу');return;}
+  saveGame();
+  showToast('💾 Игра сохранена');
+}
+
+function saveGame(){localStorage.setItem('novelSave',JSON.stringify(gameState));}
+
+function closeModal(e){if(e.target.id==='modalOverlay') document.getElementById('modalOverlay').classList.remove('active');}
+function closeModalForce(){document.getElementById('modalOverlay').classList.remove('active');}
+
+function showToast(message){
+  const toast=document.getElementById('toast');
+  toast.textContent=message;
+  toast.classList.add('show');
+  setTimeout(()=>toast.classList.remove('show'),2500);
+}
+
+function showFinalScreen(){
+  document.getElementById('game-container').style.display='none';
+  const finalScreen=document.getElementById('finalScreen');
+  finalScreen.classList.add('active');
+  const profile=determineProfile();
+  const profileData=profiles[profile];
+  finalScreen.innerHTML=`
+    <div class="profile-card">
+      <h2 class="profile-title">Твой профессиональный профиль</h2>
+      <h3 class="profile-subtitle">${profileData.title}</h3>
+      <p class="profile-description">${profileData.description}</p>
+      <div class="profile-section"><h4>✦ Сильные стороны</h4><p>${profileData.strengths}</p></div>
+      <div class="profile-section"><h4>✦ Профессиональные интересы</h4><p>${profileData.interests}</p></div>
+      <div class="profile-section"><h4>✦ Что развивать</h4><p>${profileData.development}</p></div>
+      <div class="profile-section"><h4>✦ Возможности</h4><p>${profileData.opportunities}</p></div>
+    </div>
+    <div class="profile-card">
+      <h3 class="profile-title" style="font-size:1.4em">Мой первый шаг — чек-лист развития</h3>
+      <div class="checklist" id="checklist">
+        ${['Посетить встречу с практикующим педагогом-психологом','Познакомиться с реальными диагностическими методиками','Разобрать несколько профессиональных кейсов','Попробовать разработать план коррекционно-развивающего занятия','Изучить особенности консультирования детей и родителей','Принять участие в волонтёрском или образовательном проекте','Вести дневник профессиональной рефлексии','Обсудить профессиональные интересы с преподавателем или наставником'].map((item,i)=>`
+          <div class="checklist-item" onclick="toggleCheck(${i})">
+            <input type="checkbox" id="check${i}" onclick="event.stopPropagation();toggleCheck(${i})">
+            <label for="check${i}">${item}</label>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+    <div class="final-message">«Ты не обязан знать все ответы уже сегодня, ${gameState.playerName}. Профессиональный путь начинается с интереса, практики и готовности учиться. Твой первый шаг уже сделан!»</div>
+    <div class="final-buttons">
+      <button class="control-btn" onclick="downloadResult()">📥 Скачать маршрут</button>
+      <button class="control-btn" onclick="restartGame()">🔄 Пройти заново</button>
+      <button class="control-btn" onclick="shareVK()">📤 Поделиться ВК</button>
+    </div>
+  `;
+  loadChecklist();
+}
+
+function determineProfile(){
+  const stats=gameState.stats;
+  const entries=Object.entries(stats);
+  const maxVal=Math.max(...Object.values(stats));
+  const highStats=entries.filter(([k,v])=>v>=maxVal*0.8 && v>0);
+  if(highStats.length>=3) return 'complex';
+  if(maxVal===0) return 'complex';
+  const topStat=entries.reduce((a,b)=>a[1]>b[1]?a:b)[0];
+  const map={diagnostics:'researcher',counseling:'listener',correction:'creator',reflection:'analyst',interaction:'coordinator'};
+  return map[topStat]||'complex';
+}
+
+function toggleCheck(i){
+  const cb=document.getElementById('check'+i);
+  const item=cb.parentElement;
+  if(cb.checked) item.classList.add('completed');
+  else item.classList.remove('completed');
+  saveChecklist();
+}
+
+function saveChecklist(){
+  const checkboxes=document.querySelectorAll('.checklist-item input[type="checkbox"]');
+  const checked=Array.from(checkboxes).map(cb=>cb.checked);
+  localStorage.setItem('novelChecklist',JSON.stringify(checked));
+}
+
+function loadChecklist(){
+  const saved=localStorage.getItem('novelChecklist');
+  if(saved){
+    const checked=JSON.parse(saved);
+    const checkboxes=document.querySelectorAll('.checklist-item input[type="checkbox"]');
+    checkboxes.forEach((cb,i)=>{
+      if(checked[i]){cb.checked=true;cb.parentElement.classList.add('completed');}
+    });
+  }
+}
+
+function downloadResult(){
+  const profile=determineProfile();
+  const profileData=profiles[profile];
+  let text=`МОЙ ПРОФЕССИОНАЛЬНЫЙ МАРШРУТ\n================================\n\nИгрок: ${gameState.playerName}\n\nПрофиль: ${profileData.title}\n\nОписание:\n${profileData.description}\n\nСильные стороны:\n${profileData.strengths}\n\nПрофессиональные интересы:\n${profileData.interests}\n\nЧто развивать:\n${profileData.development}\n\nВозможности:\n${profileData.opportunities}\n\n================================\nПоказатели:\n`;
+  Object.keys(gameState.stats).forEach(k=>{
+    const names={diagnostics:'Диагностика',counseling:'Консультирование',correction:'Коррекционная работа',reflection:'Рефлексия',interaction:'Взаимодействие'};
+    text+=`- ${names[k]}: ${gameState.stats[k]}\n`;
+  });
+  text+=`\n================================\nПервый шаг в карьеру — Визуальная новелла`;
+  const blob=new Blob([text],{type:'text/plain;charset=utf-8'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;a.download='мой_профессиональный_маршрут.txt';a.click();
+  URL.revokeObjectURL(url);
+  showToast('📥 Файл сохранён');
+}
+
+function restartGame(){
+  if(confirm('Начать новеллу заново? Прогресс будет сброшен.')){
+    localStorage.removeItem('novelSave');
+    localStorage.removeItem('novelChecklist');
+    location.reload();
+  }
+}
+
+function shareVK(){
+  const profile=determineProfile();
+  const profileData=profiles[profile];
+  const text=`Я прошёл визуальную новеллу "Первый шаг в карьеру" и узнал свой профессиональный профиль: ${profileData.title}!`;
+  const url=window.location.href;
+  window.open(`https://vk.com/share.php?url=${encodeURIComponent(url)}&title=${encodeURIComponent('Первый шаг в карьеру')}&description=${encodeURIComponent(text)}`,'_blank');
+}
+
+window.onload=function(){
+  initHeroSelection();
+  const saved=localStorage.getItem('novelSave');
+  if(saved) document.getElementById('continueBtn').style.display='block';
+  document.getElementById('playerName').addEventListener('input',checkStartReady);
+};
+</script>
+</body>
+</html>
